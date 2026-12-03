@@ -31,7 +31,7 @@ export default function PaginaSeccion() {
   const [clase, setClase] = useEstado<'clase2' | 'clase5'>('clase', 'clase2');
   const { v, set, setValores } = useFormulario({
     U: '400', P: '', uP: 'kW', Ib: '', cos: '0,9', L: '', uL: 'm', In: '', temp: '40', circuitos: '1', separacion: '0',
-    resistividad: '1', profundidad: '0,7', limite: '', previa: '0', X: '0,08', paralelo: '1', smin: '', fad: '1',
+    resistividad: '1', profundidad: '0,7', limite: '', previa: '0', X: '0,1', paralelo: '1', smin: '', fad: '1',
   });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaSeccion, calcularSeccion);
 

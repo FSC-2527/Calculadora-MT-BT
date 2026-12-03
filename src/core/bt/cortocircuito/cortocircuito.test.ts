@@ -31,7 +31,7 @@ describe('BT-4 Cortocircuito (UNE-EN 60909)', () => {
   });
 
   it('caso A con tramo de 50 m Cu 240 mm²: Icc máx. y mín.', () => {
-    const r = calcularCortocircuitoBT({ origen, tramos: [{ nombre: 'LGA', longitud: 50, material: 'Cu', seccion: 240 }] });
+    const r = calcularCortocircuitoBT({ origen, tramos: [{ nombre: 'LGA', longitud: 50, material: 'Cu', seccion: 240, reactancia: 0.08 }] });
     expect(r.valores.nodos).toHaveLength(2);
     expect(r.valores.nodos[1]!.nombre).toBe('LGA');
     expect(r.valores.IkMax).toBeCloseTo(15_074, 0);

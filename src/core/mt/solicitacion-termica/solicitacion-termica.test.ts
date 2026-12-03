@@ -27,6 +27,6 @@ describe('MT-4 Solicitación térmica', () => {
     expect(r.pasos.find((p) => p.id === 'Kp')!.valor).toBeCloseTo(125.507, 2);
     expect(r.valores.IccPantalla).toBeCloseTo(2008.1, 0);
     expect(r.comprobaciones.find((c) => c.id === 'pantalla1000')!.cumple).toBe(true);
-    expect(r.avisos.some((a) => a.nivel === 'verificar')).toBe(true);
+    expect(r.avisos.some((a) => a.nivel === 'verificar')).toBe(false);
   });
 });

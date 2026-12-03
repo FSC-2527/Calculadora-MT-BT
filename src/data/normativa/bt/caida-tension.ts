@@ -38,11 +38,11 @@ export const LIMITES_CAIDA_TENSION: TablaNormativa<Record<TramoInstalacion, Limi
     distribucion: {
       etiqueta: 'Red de distribución (criterio Endesa)',
       limitePct: 5,
-      referencia: 'Norma de la distribuidora (Endesa) — ITC-BT-06/07 no fijan límite',
+      referencia: 'e-distribución NRZ002 (Guía ed. 5.2, nov. 2025) ap. 6 — ITC-BT-06/07 no fijan límite',
       acumulado: false,
-      seccionMinima: { Cu: 6, Al: 16 },
-      verificar: true,
-      nota: 'VERIFICAR el valor vigente en la normativa particular de Endesa y las secciones mínimas de la ITC-BT-07.',
+      seccionMinima: { Cu: 6, Al: 50 },
+      nota: 'Líneas nuevas desde el CT: caída ≤ 5 % hasta cualquier CGP. Conexión a red existente: tensión en la CGP entre el 93 % y el 107 %. '
+        + 'Secciones normalizadas de Al: 50, 95, 150 y 240 mm² (240/150 en líneas principales). Cu: mínimo de la ITC-BT-07 (6 mm²).',
     },
     'LGA-concentrados': {
       etiqueta: 'LGA — contadores totalmente concentrados',

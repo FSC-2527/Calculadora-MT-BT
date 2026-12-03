@@ -6,7 +6,7 @@ import { aislamiento, enRango, exigir, material, positivo } from '../../comun/va
 import { escalonSuperior, interpolar } from '../../comun/tablas';
 import { referenciaDe, type TablaNormativa } from '../../../data/normativa/esquema';
 import {
-  IZ_CU_PVC_2, IZ_CU_PVC_3, IZ_CU_XLPE_2, IZ_CU_XLPE_3, METODOS_AIRE,
+  IZ_AL_PVC_2, IZ_AL_PVC_3, IZ_AL_XLPE_2, IZ_AL_XLPE_3, IZ_CU_PVC_2, IZ_CU_PVC_3, IZ_CU_XLPE_2, IZ_CU_XLPE_3, METODOS_AIRE,
   type MetodoAire, type TablaIz,
 } from '../../../data/normativa/bt/intensidades-admisibles';
 import { FACTOR_AGRUPAMIENTO_AIRE, FACTOR_TEMPERATURA_AIRE } from '../../../data/normativa/bt/factores-correccion';
@@ -83,7 +83,10 @@ export interface SalidaFactores {
 }
 
 export function tablaIzAire(mat: Material, ais: Aislamiento, cargados: 2 | 3): TablaNormativa<TablaIz> | undefined {
-  if (mat !== 'Cu') return undefined; // VERIFICAR: tablas de Al (UNE-HD 60364-5-52) pendientes de cargar
+  if (mat === 'Al') {
+    if (ais === 'PVC') return cargados === 2 ? IZ_AL_PVC_2 : IZ_AL_PVC_3;
+    return cargados === 2 ? IZ_AL_XLPE_2 : IZ_AL_XLPE_3;
+  }
   if (ais === 'PVC') return cargados === 2 ? IZ_CU_PVC_2 : IZ_CU_PVC_3;
   return cargados === 2 ? IZ_CU_XLPE_2 : IZ_CU_XLPE_3;
 }
@@ -101,8 +104,8 @@ export function izTabla(mat: Material, ais: Aislamiento, metodo: MetodoInstalaci
   const tabla = tablaIzAire(mat, ais, cargados);
   if (!tabla) return undefined;
   const col = tabla.datos.columnas.indexOf(metodo as MetodoAire);
-  const fila = tabla.datos.filas.find((f) => f[0] === seccion);
-  return fila ? fila[col + 1] : undefined;
+  const v = tabla.datos.filas.find((f) => f[0] === seccion)?.[col + 1];
+  return v !== undefined && Number.isFinite(v) ? v : undefined; // NaN: sección no tabulada para ese método
 }
 
 export function tablaIzUsada(mat: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3): TablaNormativa<unknown> | undefined {
@@ -118,7 +121,9 @@ export function seccionesTabuladas(mat: Material, ais: Aislamiento, metodo: Meto
     return t.filas.map((f) => f[0]).filter((s) => izITC07(t, s, disp, ais) !== undefined);
   }
   const t = tablaIzAire(mat, ais, cargados);
-  return t ? t.datos.filas.map((f) => f[0]) : [];
+  if (!t) return [];
+  const col = t.datos.columnas.indexOf(metodo as MetodoAire);
+  return t.datos.filas.filter((f) => Number.isFinite(f[col + 1])).map((f) => f[0]);
 }
 
 /** Calcula el producto de factores de corrección (independiente de la sección). */

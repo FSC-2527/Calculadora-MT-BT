@@ -58,8 +58,10 @@ export const K_CONDUCTOR_PROTECCION: TablaNormativa<Record<'separado' | 'enCable
   titulo: 'Coeficiente k de conductores de protección',
   fuente: 'UNE-HD 60364-5-54:2015',
   apartado: 'Tablas A.54.2 (aislado, no incorporado) y A.54.3 (conductor de un cable multiconductor)',
-  estado: 'VERIFICAR',
-  notas: 'Temperatura inicial 30 °C (separado) o la de servicio (en cable). Contrastar con la norma.',
+  estado: 'confirmado',
+  revision: { por: 'GUÍA-BT-18 (ed. oct. 2005, rev. 1) ap. 3.4, que reproduce las tablas de la UNE 20460-5-54 (industria.gob.es)', fecha: '2026-12-03' },
+  notas: 'No incorporado al cable: temperatura inicial 30 °C, final 160 °C (PVC) / 250 °C (XLPE/EPR). '
+    + 'En cable multiconductor: inicial 70 °C (PVC) / 90 °C (XLPE/EPR), mismas finales. Caucho butilo (no usado aquí): 166/110 y 134/89.',
   datos: {
     separado: { Cu: { PVC: 143, XLPE: 176 }, Al: { PVC: 95, XLPE: 116 } },
     enCable: { Cu: { PVC: 115, XLPE: 143 }, Al: { PVC: 76, XLPE: 94 } },

@@ -97,9 +97,11 @@ export const COEFICIENTE_K: TablaNormativa<Record<Material, Record<Aislamiento, 
 export const REACTANCIA_BT_DEFECTO: TablaNormativa<{ ohmPorKm: number }> = {
   id: 'reactancia-bt-defecto',
   titulo: 'Reactancia por defecto de cables de BT',
-  fuente: 'Guía Técnica de Aplicación del REBT, Anexo 2 / CENELEC TR 50480',
-  estado: 'VERIFICAR',
-  notas: 'Valor típico 0,08 Ω/km para cables multipolares o unipolares en contacto. '
-    + 'Para unipolares separados puede llegar a 0,1–0,15 Ω/km. Usar dato de fabricante si se dispone.',
-  datos: { ohmPorKm: 0.08 },
+  fuente: 'Guía Técnica de Aplicación del REBT, GUÍA-BT-Anexo 2 (ed. feb. 2026, rev. 2)',
+  apartado: 'Cálculo de las caídas de tensión, tabla 1',
+  estado: 'confirmado',
+  revision: { por: 'GUÍA-BT-Anexo 2 (industria.gob.es)', fecha: '2026-12-03' },
+  notas: '«En ausencia de datos se puede estimar el valor de la reactancia inductiva como 0,1 Ω/km». La guía admite despreciarla para S ≤ 120 mm². '
+    + 'Referencia e-distribución (NRZ002 tabla 7, XZ1 Al en triángulo bajo tubo): 50 mm² 0,095; 95 mm² 0,089; 150 mm² 0,087; 240 mm² 0,085 Ω/km. Usar dato de fabricante si se dispone.',
+  datos: { ohmPorKm: 0.1 },
 };

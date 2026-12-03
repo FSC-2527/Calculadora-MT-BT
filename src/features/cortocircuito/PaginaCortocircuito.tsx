@@ -17,7 +17,7 @@ type TipoOrigen = 'red-trafo' | 'icc-conocida';
 interface TramoForm { id: number; nombre: string; longitud: string; material: Material; seccion: string; retorno: string; paralelo: string; X: string }
 
 let sig = 1;
-const nuevoTramo = (): TramoForm => ({ id: sig++, nombre: '', longitud: '', material: 'Cu', seccion: '', retorno: '', paralelo: '1', X: '0,08' });
+const nuevoTramo = (): TramoForm => ({ id: sig++, nombre: '', longitud: '', material: 'Cu', seccion: '', retorno: '', paralelo: '1', X: '0,1' });
 
 export default function PaginaCortocircuito() {
   const navegar = useNavigate();

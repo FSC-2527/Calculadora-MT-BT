@@ -66,7 +66,7 @@ describe('BT-3 Caída de tensión', () => {
   it('caída acumulada: límite referido al origen (interior, 5 %) con 1,2 % previo', () => {
     const r = calcularCaidaTension({
       sistema: 'trifasico', U: 400, I: 50, cosPhi: 0.85, L: 100, material: 'Cu', seccion: 16,
-      temperatura: { modo: 'maxima', aislamiento: 'XLPE' }, tramo: 'interior-otros', caidaPreviaPct: 1.2,
+      temperatura: { modo: 'maxima', aislamiento: 'XLPE' }, tramo: 'interior-otros', caidaPreviaPct: 1.2, reactancia: 0.08,
     });
     expect(r.valores.deltaUAcumuladaPct).toBeCloseTo(3.9898, 4);
     expect(r.cumple).toBe(true);
@@ -81,9 +81,12 @@ describe('BT-3 Caída de tensión', () => {
     expect(r.valores.limitePct).toBe(0.5);
   });
 
-  it('distribución (criterio Endesa) genera aviso VERIFICAR', () => {
+  it('distribución (criterio Endesa NRZ002): límite 5 % y sección mínima Al 50 mm²', () => {
     const r = calcularCaidaTension({ sistema: 'trifasico', U: 400, I: 100, cosPhi: 0.9, L: 200, material: 'Al', seccion: 150, tramo: 'distribucion' });
-    expect(r.avisos.some((a) => a.nivel === 'verificar' && a.mensaje.includes('Endesa'))).toBe(true);
+    expect(r.valores.limitePct).toBe(5);
+    expect(r.avisos.some((a) => a.nivel === 'verificar' && a.mensaje.includes('Endesa'))).toBe(false);
+    const s = calcularCaidaTension({ sistema: 'trifasico', U: 400, I: 50, cosPhi: 0.9, L: 50, material: 'Al', seccion: 25, tramo: 'distribucion' });
+    expect(s.comprobaciones.find((c) => c.id === 'smin')!.cumple).toBe(false);
   });
 
   it('sección fuera de UNE-EN 60228 → R por resistividad con aviso', () => {

@@ -95,10 +95,30 @@ describe('BT-2a Intensidad admisible', () => {
   });
 
   it('combinaciones no tabuladas', () => {
-    expect(izTabla('Al', 'XLPE', 'B1', 3, 16)).toBeUndefined();
     expect(izTabla('Cu', 'PVC', 'enterrado', 3, 4)).toBeUndefined();
-    expect(seccionesTabuladas('Al', 'PVC', 'C', 2)).toEqual([]);
-    expect(() => calcularIntensidadAdmisible({ material: 'Al', aislamiento: 'XLPE', metodo: 'C', conductoresCargados: 3, seccion: 16, temperaturaAmbiente: 40 })).toThrow(/No hay intensidad/);
+    // La tabla resumen A.52-1 no da Al PVC en A1 por encima de 25 mm²
+    expect(izTabla('Al', 'PVC', 'A1', 3, 35)).toBeUndefined();
+    expect(seccionesTabuladas('Al', 'PVC', 'A1', 3)).toEqual([2.5, 4, 6, 10, 16, 25]);
+    expect(() => calcularIntensidadAdmisible({ material: 'Al', aislamiento: 'PVC', metodo: 'A1', conductoresCargados: 3, seccion: 50, temperaturaAmbiente: 40 })).toThrow(/No hay intensidad/);
+  });
+
+  /* Aluminio: tabla A.52-1 de la UNE 20460-5-523:2004 (PLC Madrid). Al XLPE3 B1 = columna 8; Al PVC2 C = columna 8. */
+  it('aluminio al aire: Al XLPE 3 cargados B1 16 mm² → 66 A; Al PVC 2 cargados C 2,5–240 mm²; aviso VERIFICAR', () => {
+    expect(izTabla('Al', 'XLPE', 'B1', 3, 16)).toBe(66);
+    expect(izTabla('Al', 'XLPE', 'E', 2, 240)).toBe(470);
+    expect(seccionesTabuladas('Al', 'PVC', 'C', 2)).toEqual([2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240]);
+    const r = calcularIntensidadAdmisible({ material: 'Al', aislamiento: 'XLPE', metodo: 'C', conductoresCargados: 3, seccion: 16, temperaturaAmbiente: 40 });
+    expect(r.valores.iz0).toBe(73);
+    expect(r.avisos.some((a) => a.nivel === 'verificar' && a.mensaje.includes('Iz Al'))).toBe(true);
+  });
+
+  it('aluminio: Iz crece con la sección y Al < Cu en cada método', () => {
+    for (const metodo of ['A1', 'A2', 'B1', 'B2', 'C', 'E'] as const) for (const ais of ['PVC', 'XLPE'] as const) for (const n of [2, 3] as const) {
+      const ss = seccionesTabuladas('Al', ais, metodo, n);
+      for (let i = 1; i < ss.length; i++) expect(izTabla('Al', ais, metodo, n, ss[i]!)!).toBeGreaterThan(izTabla('Al', ais, metodo, n, ss[i - 1]!)!);
+      const comunes = ss.filter((s) => izTabla('Cu', ais, metodo, n, s) !== undefined);
+      for (const s of comunes) expect(izTabla('Al', ais, metodo, n, s)!).toBeLessThan(izTabla('Cu', ais, metodo, n, s)!);
+    }
   });
 
   it('coherencia de tablas: Iz crece con la sección y XLPE > PVC en todos los métodos', () => {

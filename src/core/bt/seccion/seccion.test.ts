@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calcularSeccion } from './seccion';
 
 /*
+ * Casos con X = 0,08 Ω/km explícita.
  * Caso A (cálculo manual): circuito trifásico 400 V, P = 30 kW, cos φ = 0,9, L = 50 m,
  * Cu XLPE, método B1, 40 °C, instalación interior (no vivienda) — demás usos (5 %), caída previa 1 %.
  *   Ib = 30 000/(√3·400·0,9) = 48,11 A
@@ -12,7 +13,7 @@ import { calcularSeccion } from './seccion';
 describe('BT-2 Sección de conductores', () => {
   const base = {
     sistema: 'trifasico', U: 400, P: 30_000, cosPhi: 0.9, material: 'Cu', aislamiento: 'XLPE',
-    metodo: 'B1', temperaturaAmbiente: 40, tramo: 'interior-otros', caidaPreviaPct: 1,
+    metodo: 'B1', temperaturaAmbiente: 40, tramo: 'interior-otros', caidaPreviaPct: 1, reactancia: 0.08,
   } as const;
 
   it('caso A: gobierna el criterio térmico', () => {
@@ -71,8 +72,10 @@ describe('BT-2 Sección de conductores', () => {
     expect(r.valores.deltaUPct!).toBeLessThanOrEqual(5);
   });
 
-  it('error claro si no hay tablas (Al al aire)', () => {
-    expect(() => calcularSeccion({ ...base, material: 'Al', L: 10 })).toThrow(/aluminio al aire/);
+  it('aluminio al aire (tabla resumen A.52-1): Al XLPE B1, Ib 48,1 A → 16 mm² (66·0,91 = 60,06 A)', () => {
+    const r = calcularSeccion({ ...base, material: 'Al', L: 10 });
+    expect(r.valores.seccionTermica).toBe(16);
+    expect(r.valores.iz).toBeCloseTo(60.06, 6);
   });
 
   it('valida: exige tramo o límite, e In ≥ Ib', () => {

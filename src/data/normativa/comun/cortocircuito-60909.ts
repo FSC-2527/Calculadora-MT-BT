@@ -34,7 +34,9 @@ export const TEMPERATURA_ICC_MIN: TablaNormativa<{ coeficiente: number; temperat
   titulo: 'Corrección de la resistencia para la Icc mínima',
   fuente: 'UNE-EN 60909-0:2016 / CENELEC TR 50480',
   apartado: 'Corrientes de cortocircuito mínimas',
-  estado: 'VERIFICAR',
-  notas: 'Coeficiente 0,004 1/K de la norma (VERIFICAR nº de apartado/ecuación). VERIFICAR la temperatura final por defecto (145 °C → ×1,5).',
+  estado: 'confirmado',
+  revision: { por: 'GUÍA-BT-22 (ed. oct. 2005, rev. 1), cálculo de la longitud máxima protegida (industria.gob.es)', fecha: '2026-12-03' },
+  notas: 'GUÍA-BT-22: «Las normas de cálculo de cortocircuitos consideran una temperatura del conductor en cortocircuito de 145 ºC, lo que equivale a dividir '
+    + 'el valor de la conductividad a 20 ºC por 1,5» → 1 + 0,004·(145 − 20) = 1,5. Admite justificar otra temperatura con el tiempo de actuación de las protecciones.',
   datos: { coeficiente: 0.004, temperaturaDefecto: 145 },
 };

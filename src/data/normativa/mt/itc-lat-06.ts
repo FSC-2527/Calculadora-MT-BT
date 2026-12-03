@@ -174,8 +174,9 @@ export const PANTALLA_MT: TablaNormativa<{ minimoA1s: number; K: Record<Material
   titulo: 'Cortocircuito admisible en pantallas (método adiabático)',
   fuente: 'ITC-LAT 06 ap. 6.3 / UNE 21192 (IEC 60949)',
   apartado: 'Mínimo 1 000 A·1 s (ITC-LAT 06 6.3); K y β de IEC 60949 tabla 1',
-  estado: 'VERIFICAR',
-  notas: 'K = 226 (Cu) / 148 (Al), β = 234,5 / 228 de memoria (IEC 60949). Temperaturas 70 → 180 °C según el proyecto tipo FYZ30000 de e-distribución. '
+  estado: 'confirmado',
+  revision: { por: 'e-distribución KRZ001 (K Cu 226, Al 148) y DYZ10000 ed. 3 (pantalla Al 70 → 180 °C); proyecto tipo IT.0116 (Al: K 148, β 228 K)', fecha: '2026-12-03' },
+  notas: 'K = 226 (Cu) / 148 (Al) A·s½/mm²; β = 234,5 (Cu, par IEC 60949 de K = 226) / 228 K (Al). Temperaturas 70 → 180 °C (proyectos tipo FYZ30000 y DYZ10000 de e-distribución). '
     + 'El método adiabático es conservador frente al no adiabático de la UNE 21192.',
   datos: { minimoA1s: 1000, K: { Cu: 226, Al: 148 }, beta: { Cu: 234.5, Al: 228 }, thetaInicial: 70, thetaFinal: 180 },
 };

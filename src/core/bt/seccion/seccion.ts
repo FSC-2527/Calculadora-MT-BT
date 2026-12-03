@@ -110,7 +110,7 @@ export function calcularSeccion(entrada: EntradaSeccion): Resultado<SalidaSeccio
   const tabla = tablaIzUsada(d.material, d.aislamiento, d.metodo, cargados);
   if (!tabla || secciones.length === 0) {
     throw new Error(`No hay tablas de intensidad admisible para ${d.material} ${d.aislamiento} con el método ${d.metodo}. `
-      + (d.material === 'Al' && d.metodo !== 'enterrado' && d.metodo !== 'galeria' ? 'Las tablas de aluminio al aire de la UNE-HD 60364-5-52 están pendientes de cargar; para redes y LGA use «Al aire en galería ventilada (ITC-BT-07)» o «Enterrado».' : ''));
+      + (d.material === 'Al' && d.metodo !== 'enterrado' && d.metodo !== 'galeria' ? 'La tabla resumen de aluminio no cubre todas las secciones en este método.' : ''));
   }
   t.usarTabla(tabla);
 

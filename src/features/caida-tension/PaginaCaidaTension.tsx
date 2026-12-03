@@ -24,7 +24,7 @@ export default function PaginaCaidaTension() {
   const [tramo, setTramo] = useEstado<TramoInstalacion | 'libre'>('tramo', 'interior-otros');
   const [clase, setClase] = useEstado<'clase2' | 'clase5'>('clase', 'clase2');
   const { v, set, setValores } = useFormulario({
-    U: '400', I: '', P: '', uP: 'kW', cos: '0,9', L: '', uL: 'm', X: '0,08', paralelo: '1', R20: '',
+    U: '400', I: '', P: '', uP: 'kW', cos: '0,9', L: '', uL: 'm', X: '0,1', paralelo: '1', R20: '',
     iz: '', tamb: '40', tfija: '70', limite: '', previa: '0',
   });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaCaidaTension, calcularCaidaTension);

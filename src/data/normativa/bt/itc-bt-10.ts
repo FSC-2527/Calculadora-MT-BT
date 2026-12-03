@@ -61,8 +61,10 @@ export const SIMULTANEIDAD_VE: TablaNormativa<{ sinSPL: number; conSPL: number }
   id: 'itc-bt-52-simultaneidad',
   titulo: 'Factor de simultaneidad de la recarga de vehículos eléctricos',
   fuente: 'ITC-BT-52 (RD 1053/2014)',
-  apartado: 'Ap. 4',
-  estado: 'VERIFICAR',
-  notas: 'Valores habituales: 1,0 sin sistema de protección de la LGA (SPL) y 0,3 con SPL. No contrastados con el texto de la ITC-BT-52.',
+  apartado: 'Ap. 4.1 a 4.3',
+  estado: 'confirmado',
+  revision: { por: 'Texto consolidado del RD 1053/2014, ITC-BT-52 (boe.es, BOE-A-2014-13681)', fecha: '2026-12-03' },
+  notas: 'Esquema colectivo con contador principal común (1a, 1b, 1c): 0,3 si se instala el SPL y 1,0 si no (ap. 4.1). '
+    + 'Esquemas individuales (2, 3a, 3b) y esquema 4: 1,0 (ap. 4.2 y 4.3). Entre estaciones de un mismo circuito colectivo: 1,0 salvo sistema de control.',
   datos: { sinSPL: 1, conSPL: 0.3 },
 };

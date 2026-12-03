@@ -37,7 +37,7 @@ describe('BT-7 Previsión de cargas (ITC-BT-10)', () => {
     expect(r.valores.Plocales).toBe(3450);
     expect(r.valores.Pgarajes).toBe(3450);
     expect(r.valores.PVE).toBeCloseTo(3680 * 2 * 0.3, 6);
-    expect(r.avisos.some((a) => a.nivel === 'verificar')).toBe(true);
+    expect(r.avisos.some((a) => a.nivel === 'verificar')).toBe(false);
   });
 
   it('vivienda por debajo de 5 750 W → NO CUMPLE', () => {
