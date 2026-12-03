@@ -1,0 +1,102 @@
+# Calculadora de Ingeniería Eléctrica (BT y MT/AT)
+
+Aplicación web progresiva (PWA, funciona sin conexión) para cálculos eléctricos de
+baja y media tensión conforme a la normativa española. Cada resultado muestra la
+fórmula, la sustitución de valores, el resultado y la referencia normativa, con
+indicación **CUMPLE / NO CUMPLE**.
+
+> ⚠️ Herramienta de apoyo al cálculo. Los valores marcados como **VERIFICAR** están
+> pendientes de contrastar con la norma original. El técnico firmante es
+> responsable de revisar los resultados.
+
+## Estado
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Estructura, motor BT 1–5 (magnitudes, sección, caída de tensión, cortocircuito, protecciones), interfaz básica, PWA mínima | ✅ |
+| 2 | BT 6–10 (conductor de protección, previsión de cargas, reactiva, tierras, tubos) + PDF/Excel | Pendiente |
+| 3 | Módulos MT/AT | Pendiente |
+| 4 | Proyectos, historial, PWA completa, pulido | Pendiente |
+
+## Requisitos
+
+- Node.js ≥ 20 (probado con Node 22)
+- npm ≥ 10
+
+## Instalación y ejecución
+
+```bash
+npm install
+npm run dev          # servidor de desarrollo en http://localhost:5173
+npm test             # tests del motor de cálculo (Vitest)
+npm run coverage     # cobertura del motor
+npm run typecheck    # comprobación de tipos
+npm run build        # compilación de producción en dist/
+npm run preview      # sirve dist/ en http://localhost:4173
+npm run normativa:pendientes   # lista de valores normativos a VERIFICAR
+```
+
+## Despliegue
+
+La aplicación es estática (no tiene servidor ni envía datos a ninguna parte): basta con
+publicar la carpeta `dist/` en cualquier hosting estático.
+
+- **Cloudflare Pages / Netlify / Vercel**: comando de build `npm run build`, carpeta de salida `dist`.
+- **GitHub Pages**: publicar `dist/` (p. ej. con la acción `actions/deploy-pages`). Las rutas
+  usan `#/` (HashRouter), por lo que no hace falta configurar redirecciones.
+
+Para instalarla en el móvil: abrir la URL en Chrome/Safari → «Añadir a pantalla de inicio».
+Tras la primera visita funciona sin conexión.
+
+## Arquitectura
+
+```
+src/
+  core/                 MOTOR DE CÁLCULO — funciones puras, sin React ni navegador
+    comun/              tipos Resultado/Paso/Comprobación, traza, unidades, formato, validación (Zod)
+    bt/<módulo>/        <módulo>.ts + <módulo>.test.ts
+  data/normativa/       TABLAS NORMATIVAS revisables (con fuente y estado)
+    comun/              conductores (UNE-EN 60228, k, temperaturas), factor c (UNE-EN 60909)
+    bt/                 intensidades admisibles, factores de corrección, ITC-BT-07, límites ΔU, protecciones
+  features/<módulo>/    páginas de la interfaz (sólo formulario y presentación)
+  components/           campos con unidad, panel de resultados, fórmulas KaTeX
+  store/                Zustand: preferencias y datos encadenados entre cálculos
+  app/                  rutas, menú, tema claro/oscuro
+scripts/                normativa-pendientes.ts
+```
+
+### Contrato del motor
+
+Todas las funciones de cálculo tienen la forma `calcularX(entrada) → Resultado<O>`:
+
+```ts
+interface Resultado<O> {
+  valores: O;                    // resultados numéricos tipados
+  pasos: Paso[];                 // símbolo, fórmula y sustitución (LaTeX), valor, unidad, referencia
+  comprobaciones: Comprobacion[];// valor, operador, límite, cumple, referencia
+  avisos: Aviso[];               // info | advertencia | verificar
+  cumple: boolean;
+  normativa: string[];           // normas y tablas usadas
+}
+```
+
+La entrada se valida con el esquema Zod del módulo (mensajes en español); la misma
+validación se usa en la interfaz. El motor trabaja en unidades SI (V, A, W, Ω, m, s; secciones en mm²).
+
+### Datos normativos
+
+Cada tabla de `src/data/normativa` es un `TablaNormativa<T>` con `fuente`, `apartado`,
+`estado` (`'confirmado' | 'VERIFICAR'`) y `notas`. Si un cálculo usa una tabla en estado
+`VERIFICAR`, el resultado muestra un aviso. Al revisar una tabla, cambie su estado a
+`'confirmado'` y rellene `revision: { por, fecha }`.
+
+### Encadenado de cálculos
+
+Desde *Sección* y *Cortocircuito* se pueden enviar Ib, Iz, la sección, la Icc máxima y la Icc mínima
+a *Protecciones* («Usar en Protecciones →»). Los datos enviados se muestran con su origen.
+
+## Tests
+
+Cada módulo incluye al menos un caso resuelto a mano, documentado en el propio test
+con su desarrollo. Además, `src/core/latex.test.ts` comprueba que todo el LaTeX que genera el
+motor se renderiza sin errores.

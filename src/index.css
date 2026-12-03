@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { min-height: 100dvh; }
+.katex { font-size: 1.05em; }
+.katex-display { margin: 0.25rem 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
