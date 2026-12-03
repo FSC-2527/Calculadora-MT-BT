@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { Resultado } from '../../core/comun/tipos';
 import { validar } from '../../core/comun/validacion';
 import { parsearNumero } from '../../core/comun/formato';
+import { aBase, type Magnitud, type UnidadDe } from '../../core/comun/unidades';
 
 const entradas = new WeakMap<object, unknown>();
 
@@ -55,4 +56,11 @@ export function useFormulario<T extends Record<string, string>>(inicial: T) {
   const [valores, setValores] = useState<T>(inicial);
   const set = useCallback(<K extends keyof T>(k: K) => (v: T[K]) => setValores((s) => ({ ...s, [k]: v })), []);
   return { v: valores, set, setValores };
+}
+
+/** Texto con unidad → valor en unidad base (undefined si vacío, NaN si no es número). */
+export function numU<M extends Magnitud>(texto: string, magnitud: M, unidad: string): number | undefined {
+  const x = num(texto);
+  if (x === undefined || Number.isNaN(x)) return x;
+  return aBase(magnitud, x, unidad as UnidadDe<M>);
 }
