@@ -77,11 +77,17 @@ export const ETIQUETAS: Record<string, string> = {
 const ETIQUETAS_MODULO: Record<string, Record<string, string>> = {
   '/mt/caida-perdidas': { L: 'Longitud L (km)', R: 'Resistencia R (Ω/km)', X: 'Reactancia X (Ω/km)' },
   '/mt/cortocircuito': { longitud: 'Longitud (km)', R: 'Resistencia R (Ω/km)', X: 'Reactancia X (Ω/km)' },
+  '/mt/lineas-aereas': {
+    conductor: 'Conductor', personalizado: 'Conductor', zona: 'Zona (ITC-LAT 07)', vanos: 'Vano (m)', cs: 'Coeficiente de seguridad', eds: 'EDS a 15 °C (%)',
+    chs: 'CHS a −5 °C (%)', amortiguadores: 'Con amortiguadores', categoriaEspecial: 'Categoría especial', hieloViento: 'Hielo + viento',
+    tFlecha: 'Temperatura de flecha máxima (°C)', S: 'Sección (mm²)', d: 'Diámetro (mm)', p: 'Peso propio (daN/m)', E: 'Módulo de elasticidad (daN/mm²)',
+    alfa: 'Coeficiente de dilatación (1/°C)', rotura: 'Carga de rotura (daN)',
+  },
 };
 
 /** Valores codificados que se muestran con texto legible. */
 const VALORES: Record<string, string> = {
-  trifasico: 'Trifásico', monofasico: 'Monofásico', imax: 'A tierra (Imáx de la distribuidora)', impedancia: 'A tierra (Rn, Xn)', aislado: 'Aislado',
+  trifasico: 'Trifásico', monofasico: 'Monofásico', personalizado: 'Definido por el usuario', imax: 'A tierra (Imáx de la distribuidora)', impedancia: 'A tierra (Rn, Xn)', aislado: 'Aislado',
   independiente: 'Tiempo independiente', dependiente: 'Tiempo dependiente', 'normal-inversa': 'Normal inversa', 'muy-inversa': 'Muy inversa',
   'extremadamente-inversa': 'Extremadamente inversa', enterrado: 'Directamente enterrado', aire: 'Al aire', inductivo: 'Inductivo', capacitivo: 'Capacitivo',
   t15: 'Tabla 15', t16: 'Tabla 16', t17: 'Tabla 17', t18: 'Tabla 18', t19: 'Tabla 19', t20: 'Tabla 20', t21: 'Tabla 21', t22: 'Tabla 22', t23: 'Tabla 23', t24: 'Tabla 24',

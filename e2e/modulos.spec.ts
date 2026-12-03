@@ -58,4 +58,19 @@ test.describe('Módulos de cálculo', () => {
     await page.getByRole('button', { name: 'Calcular intensidad admisible' }).click();
     await expect(page.locator('dd').nth(2)).toHaveText('0,93');
   });
+
+  test('líneas aéreas: LA-110 zona B, vano 200 m (tabla de e-distribución: EDS 645 daN, flecha 4,31 m)', async ({ page }) => {
+    const sinErrores = vigilarErrores(page);
+    await page.goto('./#/mt/lineas-aereas');
+    await page.getByLabel('Conductor', { exact: true }).selectOption('LA110');
+    await page.getByLabel('Zona (ITC-LAT 07 ap. 3.1.3)').selectOption('B');
+    await campo(page, 'Vanos del cantón (m)').fill('200');
+    await page.getByRole('button', { name: 'Calcular tendido' }).click();
+    await expect(page.locator('dd').first()).toHaveText(/64[5-7]\s*daN/);
+    await expect(page.locator('dd').nth(2)).toHaveText(/4,3\d?\s*m/);
+    await expect(page.getByText('Tabla de tendido (sin sobrecarga)')).toBeVisible();
+    await expect(page.getByRole('row', { name: /EDS: 15 % a 15 °C ★/ })).toBeVisible();
+    expect((await descargar(page, 'Memoria PDF')).bytes).toBeGreaterThan(10_000);
+    sinErrores();
+  });
 });

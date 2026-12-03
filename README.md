@@ -16,7 +16,7 @@ indicación **CUMPLE / NO CUMPLE**.
 | 1 | Estructura, motor BT 1–5 (magnitudes, sección, caída de tensión, cortocircuito, protecciones), interfaz básica, PWA mínima | ✅ |
 | 2 | BT 6–10 (conductor de protección y neutro, previsión de cargas ITC-BT-10, reactiva, puesta a tierra, tubos ITC-BT-21) + memoria PDF (pdfmake) y Excel (ExcelJS); tablas ITC-BT-07/10/14/18/21 contrastadas con el texto oficial | ✅ |
 | 3 | MT/AT: intensidad admisible de cables subterráneos (ITC-LAT 06), caída de tensión y pérdidas (ITC-LAT 07), cortocircuito (UNE-EN 60909), solicitación térmica de conductor y pantalla, transformadores, puesta a tierra de CT (UNESA, ITC-RAT 13, criterios FYZ30000 de e-distribución) y sistema por unidad | ✅ |
-| 5 | Líneas aéreas: cálculo mecánico | Pendiente |
+| 5 | Líneas aéreas MT: cálculo mecánico de conductores (ITC-LAT 07 ap. 3): hipótesis de la tabla 4 por zona, EDS/CHS, vano de regulación, flechas máximas y tabla de tendido; conductores normalizados de e-distribución (GdI AYZ10000) y validación contra sus tablas | ✅ |
 | 4 | Proyectos e historial en IndexedDB (reabrir y editar cálculos), memoria PDF/Excel del proyecto completo, copia de seguridad JSON, PWA offline completa (precaché de exportadores, aviso de versión nueva, instalación, iconos), buscador de módulos, página de estado de la normativa | ✅ |
 
 ## Requisitos

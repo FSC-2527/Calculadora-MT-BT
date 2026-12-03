@@ -42,7 +42,8 @@ export const MODULOS: Modulo[] = [
     componente: lazy(() => import('../features/mt/PaginaTransformador')) },
   { ruta: '/mt/tierra-ct', titulo: 'Puesta a tierra de CT', descripcion: 'Método UNESA / ITC-RAT 13', grupo: 'Media / Alta tensión', fase: 3,
     componente: lazy(() => import('../features/mt/PaginaTierraCT')) },
-  { ruta: '/mt/lineas-aereas', titulo: 'Líneas aéreas: cálculo mecánico', descripcion: 'Flechas y tensiones, cambio de condiciones', grupo: 'Media / Alta tensión', fase: 5 },
+  { ruta: '/mt/lineas-aereas', titulo: 'Líneas aéreas: cálculo mecánico', descripcion: 'Flechas y tensiones, cambio de condiciones', grupo: 'Media / Alta tensión', fase: 5,
+    componente: lazy(() => import('../features/mt/PaginaLineasAereas')) },
   { ruta: '/mt/por-unidad', titulo: 'Sistema por unidad', descripcion: 'Cambio de bases', grupo: 'Media / Alta tensión', fase: 3,
     componente: lazy(() => import('../features/mt/PaginaPorUnidad')) },
 ];
