@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import ExcelJS from 'exceljs';
 import { calcularPuestaTierra } from '../core/bt/puesta-tierra/puesta-tierra';
 import { aplanarEntrada, type Informe, nombreArchivo } from './informe';
-import { documentoPdf } from './pdf';
-import { rellenarLibro } from './excel';
+import { documentoPdf, documentoProyectoPdf } from './pdf';
+import { rellenarLibro, rellenarLibroProyecto } from './excel';
 
 const entrada = { resistividad: 200, electrodos: [{ tipo: 'pica' as const, dimension: 2, cantidad: 1 }], IDn: 0.3, emplazamiento: 'conductor' as const };
 const informe: Informe = {
@@ -41,5 +41,37 @@ describe('Exportación', () => {
     const com = leido.getWorksheet('Comprobaciones')!;
     expect(com.getRow(2).getCell(3).value).toBeCloseTo(30, 10);
     expect(com.getRow(2).getCell(7).value).toBe('NO CUMPLE');
+  });
+
+  const proyecto = { nombre: 'Nave Ejemplo', cliente: 'Cliente S.L.', fecha: new Date('2026-12-03T10:00:00Z') };
+  const informes = [
+    { ...informe, nombre: 'Tierra del edificio' },
+    { ...informe, nombre: 'Tierra del edificio [nave]: ampliación con un nombre largo' },
+  ];
+
+  it('PDF de proyecto: portada, índice con CUMPLE/NO CUMPLE y apartados numerados por cálculo', () => {
+    const json = JSON.stringify(documentoProyectoPdf(proyecto, informes).content);
+    expect(json).toContain('ÍNDICE Y RESUMEN DE RESULTADOS');
+    expect(json).toContain('2 cálculo(s) NO CUMPLEN');
+    expect(json).toContain('2. Tierra del edificio [nave]');
+    expect(json).toContain('2.5 Desarrollo del cálculo');
+  });
+
+  it('Excel de proyecto: hoja resumen y una hoja por cálculo con nombres válidos y únicos', async () => {
+    const wb = new ExcelJS.Workbook();
+    rellenarLibroProyecto(wb, proyecto, informes);
+    const leido = new ExcelJS.Workbook();
+    await leido.xlsx.load((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+    const nombres = leido.worksheets.map((w) => w.name);
+    expect(nombres).toHaveLength(3);
+    expect(nombres[0]).toBe('Resumen');
+    for (const n of nombres) expect(n.length).toBeLessThanOrEqual(31);
+    expect(nombres[2]).not.toMatch(/[[\]]/);
+  });
+
+  it('etiquetas con unidades propias del módulo MT', () => {
+    const e = { tramos: [{ nombre: 'L1', longitud: 5, R: 0.125, X: 0.11 }] };
+    expect(aplanarEntrada(e, '', '/mt/cortocircuito')).toContainEqual({ campo: 'Tramo 1 › Longitud (km)', valor: '5' });
+    expect(aplanarEntrada({ neutro: { tipo: 'imax' } })).toContainEqual({ campo: 'Neutro › Tipo', valor: 'A tierra (Imáx de la distribuidora)' });
   });
 });

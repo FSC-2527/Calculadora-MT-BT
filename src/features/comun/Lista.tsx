@@ -1,9 +1,10 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
+import { useEstado } from './registro';
 import { Boton } from '../../components/Campos';
 
 /** Estado de una lista editable de filas con valores de texto. */
-export function useLista<T extends Record<string, string>>(inicial: T[], nueva: () => T) {
-  const [filas, setFilas] = useState<T[]>(inicial);
+export function useLista<T extends Record<string, string>>(inicial: T[], nueva: () => T, clave = 'lista') {
+  const [filas, setFilas] = useEstado<T[]>(clave, inicial);
   const actualizar = useCallback(<K extends keyof T>(i: number, k: K) => (v: T[K]) =>
     setFilas((f) => f.map((x, j) => (j === i ? { ...x, [k]: v } : x))), []);
   const anadir = useCallback(() => setFilas((f) => [...f, nueva()]), [nueva]);

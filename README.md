@@ -17,7 +17,7 @@ indicación **CUMPLE / NO CUMPLE**.
 | 2 | BT 6–10 (conductor de protección y neutro, previsión de cargas ITC-BT-10, reactiva, puesta a tierra, tubos ITC-BT-21) + memoria PDF (pdfmake) y Excel (ExcelJS); tablas ITC-BT-07/10/14/18/21 contrastadas con el texto oficial | ✅ |
 | 3 | MT/AT: intensidad admisible de cables subterráneos (ITC-LAT 06), caída de tensión y pérdidas (ITC-LAT 07), cortocircuito (UNE-EN 60909), solicitación térmica de conductor y pantalla, transformadores, puesta a tierra de CT (UNESA, ITC-RAT 13, criterios FYZ30000 de e-distribución) y sistema por unidad | ✅ |
 | 5 | Líneas aéreas: cálculo mecánico | Pendiente |
-| 4 | Proyectos, historial, PWA completa, pulido | Pendiente |
+| 4 | Proyectos e historial en IndexedDB (reabrir y editar cálculos), memoria PDF/Excel del proyecto completo, copia de seguridad JSON, PWA offline completa (precaché de exportadores, aviso de versión nueva, instalación, iconos), buscador de módulos, página de estado de la normativa | ✅ |
 
 ## Requisitos
 
@@ -46,8 +46,27 @@ publicar la carpeta `dist/` en cualquier hosting estático.
 - **GitHub Pages**: publicar `dist/` (p. ej. con la acción `actions/deploy-pages`). Las rutas
   usan `#/` (HashRouter), por lo que no hace falta configurar redirecciones.
 
-Para instalarla en el móvil: abrir la URL en Chrome/Safari → «Añadir a pantalla de inicio».
-Tras la primera visita funciona sin conexión.
+La build usa base relativa (`base: './'`), así que funciona también en una subruta
+(`https://usuario.github.io/calculadora-electrica/`).
+
+Para instalarla en el móvil: abrir la URL en Chrome (botón «Instalar» de la cabecera) o en
+Safari → Compartir → «Añadir a pantalla de inicio». Tras la primera visita todo funciona sin
+conexión, incluidas las memorias PDF y Excel. Cuando se publica una versión nueva aparece el
+aviso «Hay una versión nueva» con el botón *Actualizar*.
+
+Los iconos PNG se regeneran desde `public/icon.svg` con `node scripts/generar-iconos.cjs`.
+
+## Proyectos, historial y copia de seguridad
+
+- **Historial**: cada cálculo realizado se guarda automáticamente (últimos 50).
+- **Proyectos**: «Guardar en proyecto» en cualquier resultado. Se guarda el formulario y el
+  resultado completo, de modo que el cálculo se reabre tal cual, se puede modificar y
+  «Actualizar». El proyecto genera la **memoria PDF completa** (portada, índice-resumen con
+  CUMPLE/NO CUMPLE y un capítulo por cálculo) y un **Excel** con una hoja por cálculo.
+- **Los datos solo están en el navegador del dispositivo** (IndexedDB). La aplicación pide
+  almacenamiento persistente, pero conviene exportar la **copia de seguridad (JSON)** de cada
+  proyecto e importarla en otro equipo cuando haga falta. Borrar los datos del sitio en el
+  navegador elimina los proyectos.
 
 ## Arquitectura
 
@@ -56,14 +75,21 @@ src/
   core/                 MOTOR DE CÁLCULO — funciones puras, sin React ni navegador
     comun/              tipos Resultado/Paso/Comprobación, traza, unidades, formato, validación (Zod)
     bt/<módulo>/        <módulo>.ts + <módulo>.test.ts
+    mt/<módulo>/        intensidad admisible, caída, cortocircuito, solicitación térmica, transformador, tierra CT, p.u.
   data/normativa/       TABLAS NORMATIVAS revisables (con fuente y estado)
     comun/              conductores (UNE-EN 60228, k, temperaturas), factor c (UNE-EN 60909)
     bt/                 intensidades admisibles, factores de corrección, ITC-BT-07, límites ΔU, protecciones
+    mt/                 ITC-LAT 06/07, ITC-RAT 13, criterios Endesa (FYZ30000)
   features/<módulo>/    páginas de la interfaz (sólo formulario y presentación)
+    comun/registro.tsx  useEstado/useFormulario/useLista: estado de formulario guardable y restaurable
+    proyectos/          páginas Proyectos, Proyecto e Historial
+    normativa/          catálogo de tablas normativas y su estado
+  export/               memoria PDF (pdfmake) y Excel (ExcelJS), por cálculo y por proyecto
   components/           campos con unidad, panel de resultados, fórmulas KaTeX
   store/                Zustand: preferencias y datos encadenados entre cálculos
+    proyectos/          repositorio IndexedDB (idb): proyectos, cálculos, historial, importar/exportar
   app/                  rutas, menú, tema claro/oscuro
-scripts/                normativa-pendientes.ts
+scripts/                normativa-pendientes.ts, generar-iconos.cjs
 ```
 
 ### Contrato del motor
@@ -80,6 +106,9 @@ interface Resultado<O> {
   normativa: string[];           // normas y tablas usadas
 }
 ```
+
+Las páginas guardan su estado con `useEstado(clave, inicial)` (en lugar de `useState`),
+`useFormulario` y `useLista`: así cualquier módulo nuevo se puede guardar en proyectos sin código adicional.
 
 La entrada se valida con el esquema Zod del módulo (mensajes en español); la misma
 validación se usa en la interfaz. El motor trabaja en unidades SI (V, A, W, Ω, m, s; secciones en mm²).

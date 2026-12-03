@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { calcularSeccion, esquemaSeccion } from '../../core/bt/seccion/seccion';
 import { ETIQUETAS_TUBO, TIPOS_TUBO, type MetodoInstalacion } from '../../core/bt/intensidad-admisible/intensidad-admisible';
@@ -14,21 +13,22 @@ import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_AISLAMIENTO, OPC_CLASE, OPC_DISPOSICION, OPC_MATERIAL, OPC_METODO, OPC_SISTEMA, OPC_TRAMO } from '../comun/opciones';
 import { useEncadenado } from '../../store/encadenado';
+import { useEstado } from '../comun/registro';
 
 export default function PaginaSeccion() {
   const navegar = useNavigate();
   const enviar = useEncadenado((s) => s.enviarSeccion);
-  const [sistema, setSistema] = useState<Sistema>('trifasico');
-  const [modoCarga, setModoCarga] = useState<'P' | 'I'>('P');
-  const [material, setMaterial] = useState<Material>('Cu');
-  const [aislamiento, setAislamiento] = useState<Aislamiento>('XLPE');
-  const [metodo, setMetodo] = useState<MetodoInstalacion>('B1');
-  const [disposicion, setDisposicion] = useState<DisposicionAgrupamiento>('empotrados-o-en-haz');
-  const [tramo, setTramo] = useState<TramoInstalacion | 'libre'>('interior-otros');
-  const [tubo, setTubo] = useState<(typeof TIPOS_TUBO)[number]>('no');
-  const [disposicionCable, setDisposicionCable] = useState<'unipolares' | 'multipolar'>('unipolares');
-  const [tempCaida, setTempCaida] = useState<'maxima' | 'estimada'>('maxima');
-  const [clase, setClase] = useState<'clase2' | 'clase5'>('clase2');
+  const [sistema, setSistema] = useEstado<Sistema>('sistema', 'trifasico');
+  const [modoCarga, setModoCarga] = useEstado<'P' | 'I'>('modoCarga', 'P');
+  const [material, setMaterial] = useEstado<Material>('material', 'Cu');
+  const [aislamiento, setAislamiento] = useEstado<Aislamiento>('aislamiento', 'XLPE');
+  const [metodo, setMetodo] = useEstado<MetodoInstalacion>('metodo', 'B1');
+  const [disposicion, setDisposicion] = useEstado<DisposicionAgrupamiento>('disposicion', 'empotrados-o-en-haz');
+  const [tramo, setTramo] = useEstado<TramoInstalacion | 'libre'>('tramo', 'interior-otros');
+  const [tubo, setTubo] = useEstado<(typeof TIPOS_TUBO)[number]>('tubo', 'no');
+  const [disposicionCable, setDisposicionCable] = useEstado<'unipolares' | 'multipolar'>('disposicionCable', 'unipolares');
+  const [tempCaida, setTempCaida] = useEstado<'maxima' | 'estimada'>('tempCaida', 'maxima');
+  const [clase, setClase] = useEstado<'clase2' | 'clase5'>('clase', 'clase2');
   const { v, set, setValores } = useFormulario({
     U: '400', P: '', uP: 'kW', Ib: '', cos: '0,9', L: '', uL: 'm', In: '', temp: '40', circuitos: '1', separacion: '0',
     resistividad: '1', profundidad: '0,7', limite: '', previa: '0', X: '0,08', paralelo: '1', smin: '', fad: '1',

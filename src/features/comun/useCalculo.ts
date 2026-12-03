@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useEstadoObjeto, useRegistro } from './registro';
 import type { z } from 'zod';
 import type { Resultado } from '../../core/comun/tipos';
 import { validar } from '../../core/comun/validacion';
@@ -18,7 +19,14 @@ export function entradaDe(r: object): unknown {
  * No contiene lógica de cálculo.
  */
 export function useCalculo<S extends z.ZodType, O>(esquema: S, fn: (e: z.input<S>) => Resultado<O>) {
-  const [resultado, setResultado] = useState<Resultado<O> | null>(null);
+  const reg = useRegistro();
+  const [resultado, setResultado] = useState<Resultado<O> | null>(() => {
+    // Cálculo reabierto desde un proyecto o del historial: se muestra el resultado guardado.
+    const o = reg?.origen;
+    if (!o) return null;
+    entradas.set(o.resultado, o.entrada);
+    return o.resultado as Resultado<O>;
+  });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
 
@@ -52,8 +60,8 @@ export function num(texto: string | undefined): number | undefined {
 }
 
 /** Estado de formulario con valores de texto. */
-export function useFormulario<T extends Record<string, string>>(inicial: T) {
-  const [valores, setValores] = useState<T>(inicial);
+export function useFormulario<T extends Record<string, string>>(inicial: T, clave = 'formulario') {
+  const [valores, setValores] = useEstadoObjeto<T>(clave, inicial);
   const set = useCallback(<K extends keyof T>(k: K) => (v: T[K]) => setValores((s) => ({ ...s, [k]: v })), []);
   return { v: valores, set, setValores };
 }

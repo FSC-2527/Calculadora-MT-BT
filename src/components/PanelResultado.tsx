@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Comprobacion, Resultado } from '../core/comun/tipos';
 import { formatear, texMiles, unidadTex } from '../core/comun/formato';
 import { Formula } from './Formula';
@@ -6,6 +6,9 @@ import { usePagina } from '../features/comun/Pagina';
 import { entradaDe } from '../features/comun/useCalculo';
 import { usePreferencias } from '../store/preferencias';
 import type { Informe } from '../export/informe';
+import { useRegistro } from '../features/comun/registro';
+import { anadirHistorial, obtenerProyecto, type DatosCalculo } from '../store/proyectos/repositorio';
+import { GuardarCalculo } from './GuardarCalculo';
 
 export interface ValorPrincipal {
   etiqueta: string;
@@ -61,10 +64,39 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
   const [exportando, setExportando] = useState<'pdf' | 'xlsx' | null>(null);
   const [errorExport, setErrorExport] = useState<string | null>(null);
   const pagina = usePagina();
-  const { proyecto, autor } = usePreferencias();
+  const { proyecto: proyectoPref, autor: autorPref, proyectoActivo } = usePreferencias();
+  const registro = useRegistro();
+
+  // Instantánea del formulario en el momento del cálculo (lo que se guarda).
+  const instantanea = useRef<Record<string, unknown>>({});
+  const restaurado = registro?.origen?.resultado === resultado;
+  useEffect(() => {
+    if (!registro) return;
+    instantanea.current = restaurado ? registro.origen!.formulario : structuredClone(registro.valores);
+  }, [resultado, registro, restaurado]);
+
+  const datos = useCallback((): DatosCalculo => ({
+    ruta: registro?.ruta ?? '', modulo: registro?.modulo ?? pagina.titulo, normativa: pagina.normativa, nombre: registro?.modulo ?? pagina.titulo,
+    formulario: instantanea.current, entrada: entradaDe(resultado), principales,
+    resultado: resultado as Resultado<unknown>, cumple: resultado.comprobaciones.length ? resultado.cumple : null,
+  }), [registro, pagina, resultado, principales]);
+
+  // Cada resultado nuevo se añade al historial (no al reabrir uno guardado).
+  useEffect(() => {
+    if (!registro || restaurado) return;
+    const t = setTimeout(() => { void anadirHistorial(datos()).catch(() => undefined); }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultado]);
+
   const exportar = async (tipo: 'pdf' | 'xlsx') => {
+    // Datos de cabecera: los del proyecto activo, o los de preferencias.
+    const pa = registro?.origen?.proyectoId ?? proyectoActivo;
+    const p = pa ? await obtenerProyecto(pa).catch(() => undefined) : undefined;
+    const proyecto = p?.nombre ?? proyectoPref;
+    const autor = p?.autor || autorPref;
     const inf: Informe = {
-      titulo: pagina.titulo, normativa: pagina.normativa, fecha: new Date(),
+      titulo: pagina.titulo, normativa: pagina.normativa, fecha: new Date(), ...(registro ? { ruta: registro.ruta } : {}),
       ...(proyecto ? { proyecto } : {}), ...(autor ? { autor } : {}),
       entrada: entradaDe(resultado), principales, resultado: resultado as Resultado<unknown>,
     };
@@ -138,6 +170,7 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
           {exportando === 'xlsx' ? 'Generando…' : 'Excel'}
         </button>
         {acciones}
+        {registro && <GuardarCalculo datos={datos} origen={registro.origen} />}
       </div>
       {errorExport && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{errorExport}</p>}
 

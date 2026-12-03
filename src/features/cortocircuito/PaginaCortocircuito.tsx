@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { calcularCortocircuitoBT, esquemaCortocircuitoBT } from '../../core/bt/cortocircuito/cortocircuito';
 import type { Material } from '../../core/comun/tipos';
@@ -11,6 +10,7 @@ import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_MATERIAL } from '../comun/opciones';
 import { useEncadenado } from '../../store/encadenado';
+import { useEstado } from '../comun/registro';
 
 type TipoOrigen = 'red-trafo' | 'icc-conocida';
 interface TramoForm { id: number; nombre: string; longitud: string; material: Material; seccion: string; retorno: string; paralelo: string; X: string }
@@ -21,8 +21,8 @@ const nuevoTramo = (): TramoForm => ({ id: sig++, nombre: '', longitud: '', mate
 export default function PaginaCortocircuito() {
   const navegar = useNavigate();
   const enviar = useEncadenado((s) => s.enviarCortocircuito);
-  const [tipo, setTipo] = useState<TipoOrigen>('red-trafo');
-  const [tramos, setTramos] = useState<TramoForm[]>([nuevoTramo()]);
+  const [tipo, setTipo] = useEstado<TipoOrigen>('tipo', 'red-trafo');
+  const [tramos, setTramos] = useEstado<TramoForm[]>('tramos', [nuevoTramo()]);
   const { v, set } = useFormulario({
     Un: '400', SkQ: '500', SkQmin: '', Sr: '630', ukr: '4', Pkr: '6500', UrBT: '420', nTrafos: '1', Ik3: '', RX: '0,3', thetaE: '145',
   });

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularMagnitudes, esquemaMagnitudes } from '../../core/bt/magnitudes/magnitudes';
 import { aBase } from '../../core/comun/unidades';
 import type { Sistema } from '../../core/comun/tipos';
@@ -7,13 +6,14 @@ import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useEstado } from '../comun/registro';
 
 const conv = (m: Parameters<typeof aBase>[0], v: number | undefined, u: string) =>
   v === undefined || Number.isNaN(v) ? v : aBase(m, v, u as never);
 
 export default function PaginaMagnitudes() {
-  const [sistema, setSistema] = useState<Sistema>('trifasico');
-  const [caracter, setCaracter] = useState<'inductivo' | 'capacitivo'>('inductivo');
+  const [sistema, setSistema] = useEstado<Sistema>('sistema', 'trifasico');
+  const [caracter, setCaracter] = useEstado<'inductivo' | 'capacitivo'>('caracter', 'inductivo');
   const { v, set, setValores } = useFormulario({ U: '400', P: '', Q: '', S: '', I: '', cos: '', uP: 'kW', uQ: 'kvar', uS: 'kVA', uU: 'V' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaMagnitudes, calcularMagnitudes);
 

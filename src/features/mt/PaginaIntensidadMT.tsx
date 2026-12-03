@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { AISLAMIENTOS_MT, calcularIntensidadMT, esquemaIntensidadMT, ETIQUETAS_INSTALACION_MT, INSTALACIONES_MT } from '../../core/mt/intensidad-admisible/intensidad-admisible-mt';
 import { IZ_ITC_LAT_06, RESISTIVIDAD_TERMICA_TERRENO } from '../../data/normativa/mt/itc-lat-06';
 import type { Material } from '../../core/comun/tipos';
@@ -9,15 +8,16 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_MATERIAL } from '../comun/opciones';
+import { useEstado } from '../comun/registro';
 
 const SECCIONES = Object.keys(IZ_ITC_LAT_06.datos.enterrado).map((s) => ({ valor: s, texto: `${s} mm²` }));
 const AISL = { XLPE: 'XLPE — 90 °C', EPR: 'EPR — 90 °C', HEPR: 'HEPR — 105 °C (≤ 18/30 kV)' } as const;
 
 export default function PaginaIntensidadMT() {
-  const [material, setMaterial] = useState<Material>('Al');
-  const [aislamiento, setAislamiento] = useState<(typeof AISLAMIENTOS_MT)[number]>('HEPR');
-  const [instalacion, setInstalacion] = useState<(typeof INSTALACIONES_MT)[number]>('enterrado');
-  const [seccion, setSeccion] = useState('240');
+  const [material, setMaterial] = useEstado<Material>('material', 'Al');
+  const [aislamiento, setAislamiento] = useEstado<(typeof AISLAMIENTOS_MT)[number]>('aislamiento', 'HEPR');
+  const [instalacion, setInstalacion] = useEstado<(typeof INSTALACIONES_MT)[number]>('instalacion', 'enterrado');
+  const [seccion, setSeccion] = useEstado('seccion', '240');
   const { v, set, setValores } = useFormulario({ temp: '25', rho: '1,5', h: '1', ternas: '1', sep: '0', fad: '1', Ib: '' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaIntensidadMT, calcularIntensidadMT);
   const aire = instalacion === 'aire';

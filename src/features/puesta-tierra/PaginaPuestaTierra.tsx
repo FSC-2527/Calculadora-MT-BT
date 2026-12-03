@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularPuestaTierra, esquemaPuestaTierra, ETIQUETAS_ELECTRODO, TIPOS_ELECTRODO } from '../../core/bt/puesta-tierra/puesta-tierra';
 import { RESISTIVIDAD_MEDIA, RESISTIVIDAD_ORIENTATIVA } from '../../data/normativa/bt/puesta-tierra';
 import { formatear } from '../../core/comun/formato';
@@ -8,6 +7,7 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { FilaLista, useLista } from '../comun/Lista';
+import { useEstado } from '../comun/registro';
 
 type Electrodo = { tipo: string; dimension: string; cantidad: string };
 const OPC_TERRENO = [
@@ -16,12 +16,12 @@ const OPC_TERRENO = [
 ];
 
 export default function PaginaPuestaTierra() {
-  const el = useLista<Electrodo>([{ tipo: 'pica', dimension: '2', cantidad: '1' }], () => ({ tipo: 'pica', dimension: '2', cantidad: '1' }));
-  const [conDiferencial, setConDiferencial] = useState(true);
-  const [emplazamiento, setEmplazamiento] = useState<'general' | 'conductor'>('general');
-  const [conCT, setConCT] = useState(false);
-  const [despeje, setDespeje] = useState<'hasta5s' | 'mas5s'>('hasta5s');
-  const [verTabla, setVerTabla] = useState(false);
+  const el = useLista<Electrodo>([{ tipo: 'pica', dimension: '2', cantidad: '1' }], () => ({ tipo: 'pica', dimension: '2', cantidad: '1' }), 'el');
+  const [conDiferencial, setConDiferencial] = useEstado('conDiferencial', true);
+  const [emplazamiento, setEmplazamiento] = useEstado<'general' | 'conductor'>('emplazamiento', 'general');
+  const [conCT, setConCT] = useEstado('conCT', false);
+  const [despeje, setDespeje] = useEstado<'hasta5s' | 'mas5s'>('despeje', 'hasta5s');
+  const [verTabla, setVerTabla] = useEstado('verTabla', false);
   const { v, set } = useFormulario({ rho: '', terreno: '', IDn: '30', idct: '' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaPuestaTierra, calcularPuestaTierra);
 

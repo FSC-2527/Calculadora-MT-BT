@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CANALIZACIONES, calcularTubos, esquemaTubos } from '../../core/bt/tubos/tubos';
 import { TUBOS_ITC_BT_21 } from '../../data/normativa/bt/itc-bt-21';
 import { SECCIONES_NORMALIZADAS } from '../../data/normativa/comun/conductores';
@@ -8,13 +7,14 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { FilaLista, useLista } from '../comun/Lista';
+import { useEstado } from '../comun/registro';
 
 type Grupo = { seccion: string; cantidad: string; diametro: string };
 const OPC_SECCION = SECCIONES_NORMALIZADAS.datos.filter((s) => s <= 240).map((s) => ({ valor: String(s), texto: `${String(s).replace('.', ',')} mm²` }));
 
 export default function PaginaTubos() {
-  const [canalizacion, setCanalizacion] = useState<(typeof CANALIZACIONES)[number]>('empotrada');
-  const gr = useLista<Grupo>([{ seccion: '2.5', cantidad: '3', diametro: '' }], () => ({ seccion: '1.5', cantidad: '1', diametro: '' }));
+  const [canalizacion, setCanalizacion] = useEstado<(typeof CANALIZACIONES)[number]>('canalizacion', 'empotrada');
+  const gr = useLista<Grupo>([{ seccion: '2.5', cantidad: '3', diametro: '' }], () => ({ seccion: '1.5', cantidad: '1', diametro: '' }), 'gr');
   const { v, set } = useFormulario({ dint: '' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaTubos, calcularTubos);
 

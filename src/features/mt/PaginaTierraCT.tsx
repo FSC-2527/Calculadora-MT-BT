@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { calcularTierraCT, esquemaTierraCT } from '../../core/mt/tierra-ct/tierra-ct';
 import { Boton, CampoNumero, Casilla, Seccion, Segmentado, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useEstado } from '../comun/registro';
 
 type Neutro = 'imax' | 'impedancia' | 'aislado';
 type Curva = 'normal-inversa' | 'muy-inversa' | 'extremadamente-inversa';
@@ -32,14 +32,14 @@ function DatosRele({ prefijo, tipo, setTipo, curva, setCurva, v, set, errores }:
 }
 
 export default function PaginaTierraCT() {
-  const [neutro, setNeutro] = useState<Neutro>('imax');
-  const [t1, setT1] = useState<'independiente' | 'dependiente'>('independiente');
-  const [c1, setC1] = useState<Curva>('normal-inversa');
-  const [conReenganche, setConReenganche] = useState(false);
-  const [t2, setT2] = useState<'independiente' | 'dependiente'>('independiente');
-  const [c2, setC2] = useState<Curva>('normal-inversa');
-  const [calzado, setCalzado] = useState(true);
-  const [conNeutro, setConNeutro] = useState(false);
+  const [neutro, setNeutro] = useEstado<Neutro>('neutro', 'imax');
+  const [t1, setT1] = useEstado<'independiente' | 'dependiente'>('t1', 'independiente');
+  const [c1, setC1] = useEstado<Curva>('c1', 'normal-inversa');
+  const [conReenganche, setConReenganche] = useEstado('conReenganche', false);
+  const [t2, setT2] = useEstado<'independiente' | 'dependiente'>('t2', 'independiente');
+  const [c2, setC2] = useEstado<Curva>('c2', 'normal-inversa');
+  const [calzado, setCalzado] = useEstado('calzado', true);
+  const [conNeutro, setConNeutro] = useEstado('conNeutro', false);
   const { v, set } = useFormulario({
     U: '20', uU: 'kV', Imax: '', Rn: '', Xn: '', rho: '', Kr: '', Kp: '', Kc: '', r: '1', Ubt: '10', rhoS: '3000', hs: '',
     r1t: '', r1Ia: '', r1kv: '', r2t: '', r2Ia: '', r2kv: '', KrN: '',

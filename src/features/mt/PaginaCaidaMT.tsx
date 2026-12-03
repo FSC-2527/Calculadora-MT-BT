@@ -1,18 +1,18 @@
-import { useState } from 'react';
 import { calcularCaidaMT, esquemaCaidaMT } from '../../core/mt/caida-perdidas/caida-perdidas';
 import { Boton, CampoNumero, Casilla, Seccion, Segmentado, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useEstado } from '../comun/registro';
 
 type Composicion = '' | '30+7' | '6+1' | '26+7' | '54+7' | '45+7';
 
 export default function PaginaCaidaMT() {
-  const [modoX, setModoX] = useState<'dato' | 'geometria'>('dato');
-  const [aerea, setAerea] = useState(false);
-  const [matDesnudo, setMatDesnudo] = useState<'Cu' | 'Al' | 'aleacion'>('Al');
-  const [composicion, setComposicion] = useState<Composicion>('30+7');
+  const [modoX, setModoX] = useEstado<'dato' | 'geometria'>('modoX', 'dato');
+  const [aerea, setAerea] = useEstado('aerea', false);
+  const [matDesnudo, setMatDesnudo] = useEstado<'Cu' | 'Al' | 'aleacion'>('matDesnudo', 'Al');
+  const [composicion, setComposicion] = useEstado<Composicion>('composicion', '30+7');
   const { v, set } = useFormulario({ U: '20', uU: 'kV', P: '', uP: 'kW', cos: '0,9', L: '', R: '', X: '', dmg: '', radio: '', lim: '', Sd: '' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaCaidaMT, calcularCaidaMT);
 

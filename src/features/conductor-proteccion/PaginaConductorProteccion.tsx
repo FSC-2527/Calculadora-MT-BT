@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   calcularConductorProteccion, esquemaConductorProteccion, ETIQUETAS_NEUTRO, ETIQUETAS_PE, INSTALACIONES_NEUTRO, TIPOS_PE,
 } from '../../core/bt/conductor-proteccion/conductor-proteccion';
@@ -10,16 +9,17 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_AISLAMIENTO, OPC_MATERIAL } from '../comun/opciones';
+import { useEstado } from '../comun/registro';
 
 const OPC_SECCION = SECCIONES_NORMALIZADAS.datos.map((s) => ({ valor: String(s), texto: `${String(s).replace('.', ',')} mm²` }));
 
 export default function PaginaConductorProteccion() {
-  const [seccion, setSeccion] = useState('25');
-  const [materialFase, setMaterialFase] = useState<Material>('Cu');
-  const [materialPE, setMaterialPE] = useState<Material>('Cu');
-  const [tipoPE, setTipoPE] = useState<(typeof TIPOS_PE)[number]>('en-cable');
-  const [instalacion, setInstalacion] = useState<(typeof INSTALACIONES_NEUTRO)[number]>('interior');
-  const [aislamiento, setAislamiento] = useState<Aislamiento>('XLPE');
+  const [seccion, setSeccion] = useEstado('seccion', '25');
+  const [materialFase, setMaterialFase] = useEstado<Material>('materialFase', 'Cu');
+  const [materialPE, setMaterialPE] = useEstado<Material>('materialPE', 'Cu');
+  const [tipoPE, setTipoPE] = useEstado<(typeof TIPOS_PE)[number]>('tipoPE', 'en-cable');
+  const [instalacion, setInstalacion] = useEstado<(typeof INSTALACIONES_NEUTRO)[number]>('instalacion', 'interior');
+  const [aislamiento, setAislamiento] = useEstado<Aislamiento>('aislamiento', 'XLPE');
   const { v, set } = useFormulario({ Ik: '', uIk: 'kA', t: '', proyecto: '' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaConductorProteccion, calcularConductorProteccion);
 

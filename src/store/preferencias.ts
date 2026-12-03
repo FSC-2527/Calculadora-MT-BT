@@ -11,6 +11,9 @@ interface Preferencias {
   autor: string;
   setProyecto: (p: string) => void;
   setAutor: (a: string) => void;
+  /** Proyecto en el que se guardan los cálculos por defecto. */
+  proyectoActivo: string | null;
+  setProyectoActivo: (id: string | null) => void;
 }
 
 export const usePreferencias = create<Preferencias>()(
@@ -18,5 +21,6 @@ export const usePreferencias = create<Preferencias>()(
     tema: 'sistema', setTema: (tema) => set({ tema }),
     proyecto: '', autor: '',
     setProyecto: (proyecto) => set({ proyecto }), setAutor: (autor) => set({ autor }),
+    proyectoActivo: null, setProyectoActivo: (proyectoActivo) => set({ proyectoActivo }),
   }), { name: 'calc-preferencias' }),
 );

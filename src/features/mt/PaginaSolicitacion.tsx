@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularSolicitacion, esquemaSolicitacion } from '../../core/mt/solicitacion-termica/solicitacion-termica';
 import type { Material } from '../../core/comun/tipos';
 import { Boton, CampoNumero, Casilla, Seccion, Selector } from '../../components/Campos';
@@ -7,12 +6,13 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_MATERIAL } from '../comun/opciones';
+import { useEstado } from '../comun/registro';
 
 export default function PaginaSolicitacion() {
-  const [material, setMaterial] = useState<Material>('Al');
-  const [aislamiento, setAislamiento] = useState<'XLPE' | 'EPR' | 'HEPR'>('HEPR');
-  const [conPantalla, setConPantalla] = useState(true);
-  const [matPantalla, setMatPantalla] = useState<Material>('Cu');
+  const [material, setMaterial] = useEstado<Material>('material', 'Al');
+  const [aislamiento, setAislamiento] = useEstado<'XLPE' | 'EPR' | 'HEPR'>('aislamiento', 'HEPR');
+  const [conPantalla, setConPantalla] = useEstado('conPantalla', true);
+  const [matPantalla, setMatPantalla] = useEstado<Material>('matPantalla', 'Cu');
   const { v, set } = useFormulario({ S: '240', t: '0,5', Icc: '', uIcc: 'kA', ti: '', Sp: '16', Ip: '', uIp: 'kA', pti: '70', ptf: '180' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaSolicitacion, calcularSolicitacion);
 

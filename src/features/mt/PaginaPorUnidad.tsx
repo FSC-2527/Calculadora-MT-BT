@@ -1,15 +1,15 @@
-import { useState } from 'react';
 import { calcularPorUnidad, esquemaPorUnidad } from '../../core/mt/por-unidad/por-unidad';
 import { Boton, CampoNumero, Seccion, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useEstado } from '../comun/registro';
 
 type Modo = 'cambio-base' | 'ohm-a-pu' | 'pu-a-ohm';
 
 export default function PaginaPorUnidad() {
-  const [modo, setModo] = useState<Modo>('cambio-base');
+  const [modo, setModo] = useEstado<Modo>('modo', 'cambio-base');
   const { v, set } = useFormulario({ Z: '', Zpu: '', SbV: '100', UbV: '20', Sb: '100', Ub: '20' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaPorUnidad, calcularPorUnidad);
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularProtecciones, esquemaProtecciones, ETIQUETAS_DISPOSITIVO, TIPOS_DISPOSITIVO } from '../../core/bt/protecciones/protecciones';
 import type { CurvaPIA, TipoDispositivo } from '../../data/normativa/bt/protecciones';
 import type { Aislamiento, Material } from '../../core/comun/tipos';
@@ -11,6 +10,7 @@ import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_AISLAMIENTO, OPC_MATERIAL } from '../comun/opciones';
 import { useEncadenado } from '../../store/encadenado';
+import { useEstado } from '../comun/registro';
 
 const txt = (x: number | undefined, d?: number) => (x === undefined ? '' : formatear(x, d).replace(/\./g, ''));
 
@@ -25,11 +25,11 @@ function Encadenado({ titulo, origen, onQuitar }: { titulo: string; origen: stri
 
 export default function PaginaProtecciones() {
   const { cortocircuito: cc, seccion: sc, limpiar } = useEncadenado();
-  const [tipo, setTipo] = useState<TipoDispositivo>('PIA');
-  const [curva, setCurva] = useState<CurvaPIA>('C');
-  const [comprobarCable, setComprobarCable] = useState(!!sc);
-  const [material, setMaterial] = useState<Material>(sc?.material ?? 'Cu');
-  const [aislamiento, setAislamiento] = useState<Aislamiento>(sc?.aislamiento ?? 'XLPE');
+  const [tipo, setTipo] = useEstado<TipoDispositivo>('tipo', 'PIA');
+  const [curva, setCurva] = useEstado<CurvaPIA>('curva', 'C');
+  const [comprobarCable, setComprobarCable] = useEstado('comprobarCable', !!sc);
+  const [material, setMaterial] = useEstado<Material>('material', sc?.material ?? 'Cu');
+  const [aislamiento, setAislamiento] = useEstado<Aislamiento>('aislamiento', sc?.aislamiento ?? 'XLPE');
   const { v, set } = useFormulario({
     Ib: txt(sc?.Ib, 2), In: '', Ir: '', Iz: txt(sc?.Iz, 2), Im: '', PdC: '', IkMax: txt(cc ? cc.IkMax / 1000 : undefined, 3),
     IkMin: txt(cc?.IkMin, 0), S: txt(sc?.seccion), t: '', I2t: '',

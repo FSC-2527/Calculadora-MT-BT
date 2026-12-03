@@ -10,7 +10,7 @@ type Tramo = { nombre: string; L: string; R: string; X: string };
 
 export default function PaginaCortocircuitoMT() {
   const { v, set } = useFormulario({ Un: '20', uUn: 'kV', Scc: '500', uScc: 'MVA', rx: '0,1', c: '1,1', Icw: '', uIcw: 'kA' });
-  const tr = useLista<Tramo>([], () => ({ nombre: '', L: '', R: '', X: '' }));
+  const tr = useLista<Tramo>([], () => ({ nombre: '', L: '', R: '', X: '' }), 'tr');
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaCortocircuitoMT, calcularCortocircuitoMT);
 
   const ejecutar = () => calcular({

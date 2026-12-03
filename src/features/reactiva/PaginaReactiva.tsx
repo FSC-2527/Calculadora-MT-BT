@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularReactiva, esquemaReactiva } from '../../core/bt/reactiva/reactiva';
 import type { Sistema } from '../../core/comun/tipos';
 import { Boton, CampoNumero, Seccion, Segmentado } from '../../components/Campos';
@@ -7,10 +6,11 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_SISTEMA } from '../comun/opciones';
+import { useEstado } from '../comun/registro';
 
 export default function PaginaReactiva() {
-  const [sistema, setSistema] = useState<Sistema>('trifasico');
-  const [conexion, setConexion] = useState<'triangulo' | 'estrella'>('triangulo');
+  const [sistema, setSistema] = useEstado<Sistema>('sistema', 'trifasico');
+  const [conexion, setConexion] = useEstado<'triangulo' | 'estrella'>('conexion', 'triangulo');
   const { v, set, setValores } = useFormulario({ U: '400', f: '50', P: '', uP: 'kW', cos1: '', cos2: '0,95' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaReactiva, calcularReactiva);
 

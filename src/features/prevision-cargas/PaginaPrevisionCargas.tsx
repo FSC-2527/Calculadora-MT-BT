@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularPrevisionCargas, esquemaPrevisionCargas } from '../../core/bt/prevision-cargas/prevision-cargas';
 import { Boton, Casilla, CampoNumero, Seccion, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
@@ -6,6 +5,7 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { FilaLista, useLista } from '../comun/Lista';
+import { useEstado } from '../comun/registro';
 
 const GRADOS = [{ valor: '5750', texto: 'Básica — 5 750 W' }, { valor: '9200', texto: 'Elevada — 9 200 W' }, { valor: 'otra', texto: 'Otra potencia' }];
 type Vivienda = { cantidad: string; grado: string; potencia: string };
@@ -13,11 +13,11 @@ type Local = { superficie: string; ratio: string };
 type Garaje = { superficie: string; ventilacion: string };
 
 export default function PaginaPrevisionCargas() {
-  const viv = useLista<Vivienda>([{ cantidad: '', grado: '5750', potencia: '' }], () => ({ cantidad: '', grado: '9200', potencia: '' }));
-  const loc = useLista<Local>([], () => ({ superficie: '', ratio: '100' }));
-  const gar = useLista<Garaje>([], () => ({ superficie: '', ventilacion: 'natural' }));
-  const [tarifaNocturna, setTarifaNocturna] = useState(false);
-  const [conSPL, setConSPL] = useState(false);
+  const viv = useLista<Vivienda>([{ cantidad: '', grado: '5750', potencia: '' }], () => ({ cantidad: '', grado: '9200', potencia: '' }), 'viv');
+  const loc = useLista<Local>([], () => ({ superficie: '', ratio: '100' }), 'loc');
+  const gar = useLista<Garaje>([], () => ({ superficie: '', ventilacion: 'natural' }), 'gar');
+  const [tarifaNocturna, setTarifaNocturna] = useEstado('tarifaNocturna', false);
+  const [conSPL, setConSPL] = useEstado('conSPL', false);
   const { v, set } = useFormulario({ sg: '', uSg: 'kW', plazas: '', U: '400', cos: '1' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaPrevisionCargas, calcularPrevisionCargas);
 

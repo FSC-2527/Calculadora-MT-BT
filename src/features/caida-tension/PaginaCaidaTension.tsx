@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calcularCaidaTension, esquemaCaidaTension } from '../../core/bt/caida-tension/caida-tension';
 import type { Aislamiento, Material, Sistema } from '../../core/comun/tipos';
 import type { TramoInstalacion } from '../../data/normativa/bt/caida-tension';
@@ -10,19 +9,20 @@ import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_AISLAMIENTO, OPC_CLASE, OPC_MATERIAL, OPC_SISTEMA, OPC_TRAMO } from '../comun/opciones';
+import { useEstado } from '../comun/registro';
 
 type ModoTemp = 'maxima' | 'estimada' | 'fija';
 const OPC_SECCION = SECCIONES_NORMALIZADAS.datos.map((s) => ({ valor: String(s), texto: `${String(s).replace('.', ',')} mm²` }));
 
 export default function PaginaCaidaTension() {
-  const [sistema, setSistema] = useState<Sistema>('trifasico');
-  const [modoCarga, setModoCarga] = useState<'P' | 'I'>('I');
-  const [material, setMaterial] = useState<Material>('Cu');
-  const [aislamiento, setAislamiento] = useState<Aislamiento>('XLPE');
-  const [seccion, setSeccion] = useState('16');
-  const [modoTemp, setModoTemp] = useState<ModoTemp>('maxima');
-  const [tramo, setTramo] = useState<TramoInstalacion | 'libre'>('interior-otros');
-  const [clase, setClase] = useState<'clase2' | 'clase5'>('clase2');
+  const [sistema, setSistema] = useEstado<Sistema>('sistema', 'trifasico');
+  const [modoCarga, setModoCarga] = useEstado<'P' | 'I'>('modoCarga', 'I');
+  const [material, setMaterial] = useEstado<Material>('material', 'Cu');
+  const [aislamiento, setAislamiento] = useEstado<Aislamiento>('aislamiento', 'XLPE');
+  const [seccion, setSeccion] = useEstado('seccion', '16');
+  const [modoTemp, setModoTemp] = useEstado<ModoTemp>('modoTemp', 'maxima');
+  const [tramo, setTramo] = useEstado<TramoInstalacion | 'libre'>('tramo', 'interior-otros');
+  const [clase, setClase] = useEstado<'clase2' | 'clase5'>('clase', 'clase2');
   const { v, set, setValores } = useFormulario({
     U: '400', I: '', P: '', uP: 'kW', cos: '0,9', L: '', uL: 'm', X: '0,08', paralelo: '1', R20: '',
     iz: '', tamb: '40', tfija: '70', limite: '', previa: '0',
