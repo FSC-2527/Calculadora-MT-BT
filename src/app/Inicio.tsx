@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { MODULOS } from './modulos';
+import { usePreferencias } from '../store/preferencias';
+import { Campo } from '../components/Campos';
 
 export function Inicio() {
   const grupos = [...new Set(MODULOS.map((m) => m.grupo))];
+  const { proyecto, autor, setProyecto, setAutor } = usePreferencias();
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -32,6 +35,13 @@ export function Inicio() {
           </div>
         </section>
       ))}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="mb-2 text-base font-semibold">Datos para las memorias PDF / Excel</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Campo etiqueta="Proyecto" valor={proyecto} onChange={setProyecto} placeholder="Nombre del proyecto u obra" />
+          <Campo etiqueta="Autor" valor={autor} onChange={setAutor} placeholder="Técnico redactor" />
+        </div>
+      </section>
       <p className="text-xs text-slate-500 dark:text-slate-400">
         Los valores marcados como <strong>VERIFICAR</strong> proceden de transcripciones pendientes de contrastar con la norma original.
         El técnico firmante es responsable de revisar los resultados.

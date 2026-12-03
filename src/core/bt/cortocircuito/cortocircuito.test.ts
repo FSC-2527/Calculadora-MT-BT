@@ -83,13 +83,25 @@ describe('BT-4 Cortocircuito (UNE-EN 60909)', () => {
   });
 
   /*
-   * Caso C (Guía-BT Anexo 3, método simplificado): 20 m de Cu 16 mm² fase + neutro.
-   *   R = 2·1,15·0,020 = 0,046 Ω ; Icc = 0,8·230/0,046 = 4 000 A
+   * Caso C — ejemplo resuelto de la Guía Técnica de Aplicación del REBT, Anexo 3 (sep. 2003, rev. 1):
+   *   DI de Cu 10 mm², 15 m: R = 0,018·(15·2/10) = 0,054 Ω
+   *   LGA de 95 mm², 25 m:   R = 0,018·(25·2/95) = 0,0095 Ω
+   *   R = 0,0635 Ω ; Icc = 0,8·230/0,0635 = 2 898 A (la Guía redondea R; sin redondeo 2 898,8 A)
    */
-  it('caso C: método simplificado de la Guía-BT', () => {
-    const r = calcularIccGuia({ longitud: 20, material: 'Cu', seccionFase: 16 });
-    expect(r.valores.R).toBeCloseTo(0.046, 9);
-    expect(r.valores.Icc).toBeCloseTo(4000, 6);
-    expect(r.avisos.some((a) => a.nivel === 'verificar')).toBe(true);
+  it('caso C: ejemplo de la Guía-BT Anexo 3 → 2 898 A', () => {
+    const r = calcularIccGuia({ tramos: [
+      { nombre: 'DI', longitud: 15, material: 'Cu', seccion: 10 },
+      { nombre: 'LGA', longitud: 25, material: 'Cu', seccion: 95 },
+    ] });
+    expect(r.pasos.find((p) => p.id === 'R1')!.valor).toBeCloseTo(0.054, 9);
+    expect(r.pasos.find((p) => p.id === 'R2')!.valor).toBeCloseTo(0.0095, 4);
+    expect(r.valores.R).toBeCloseTo(0.0635, 4);
+    expect(Math.floor(r.valores.Icc)).toBe(2898);
+  });
+
+  it('Guía-BT: aluminio con ρ = 0,029 y validación de tramos', () => {
+    const r = calcularIccGuia({ tramos: [{ longitud: 10, material: 'Al', seccion: 16 }] });
+    expect(r.valores.R).toBeCloseTo((0.029 * 20) / 16, 12);
+    expect(() => calcularIccGuia({ tramos: [] })).toThrow(/al menos un tramo/);
   });
 });

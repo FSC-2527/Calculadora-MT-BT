@@ -106,11 +106,11 @@ export function calcularSeccion(entrada: EntradaSeccion): Resultado<SalidaSeccio
   const smin = Math.max(d.seccionMinima ?? 0, lt?.seccionMinima?.[d.material] ?? 0);
 
   // 4. Evaluación de todas las secciones tabuladas
-  const secciones = seccionesTabuladas(d.material, d.aislamiento, d.metodo, cargados).filter((s) => s >= smin - 1e-9);
+  const secciones = seccionesTabuladas(d.material, d.aislamiento, d.metodo, cargados, d.disposicionCable).filter((s) => s >= smin - 1e-9);
   const tabla = tablaIzUsada(d.material, d.aislamiento, d.metodo, cargados);
   if (!tabla || secciones.length === 0) {
     throw new Error(`No hay tablas de intensidad admisible para ${d.material} ${d.aislamiento} con el método ${d.metodo}. `
-      + (d.material === 'Al' && d.metodo !== 'enterrado' ? 'Las tablas de aluminio al aire están pendientes de cargar.' : ''));
+      + (d.material === 'Al' && d.metodo !== 'enterrado' && d.metodo !== 'galeria' ? 'Las tablas de aluminio al aire de la UNE-HD 60364-5-52 están pendientes de cargar; para redes y LGA use «Al aire en galería ventilada (ITC-BT-07)» o «Enterrado».' : ''));
   }
   t.usarTabla(tabla);
 
@@ -124,7 +124,7 @@ export function calcularSeccion(entrada: EntradaSeccion): Resultado<SalidaSeccio
   });
 
   const evaluacion: FilaEvaluacion[] = secciones.map((s) => {
-    const iz = izTabla(d.material, d.aislamiento, d.metodo, cargados, s)! * K * n;
+    const iz = izTabla(d.material, d.aislamiento, d.metodo, cargados, s, d.disposicionCable)! * K * n;
     const c = caidaDesdeDatos(datosCaida(s, iz)).valores;
     const comparada = usaAcumulada ? c.deltaUAcumuladaPct : c.deltaUPct;
     return { seccion: s, iz, cumpleTermico: iz >= iRequerida - 1e-9, deltaUPct: c.deltaUPct, deltaUComparadaPct: comparada, cumpleCaida: comparada <= limite + 1e-9 };
@@ -162,7 +162,7 @@ export function calcularSeccion(entrada: EntradaSeccion): Resultado<SalidaSeccio
     t.paso({ id: 'S', titulo: 'Sección adoptada (mínima que cumple todos los criterios)', simbolo: 'S',
       formula: '\\max(S_{term}, S_{\\Delta U}, S_{min})', valor: elegida.seccion, unidad: 'mm²',
       ...(n > 1 ? { nota: `${n} conductores en paralelo por fase` } : {}) });
-    const izElegida = izTabla(d.material, d.aislamiento, d.metodo, cargados, elegida.seccion)!;
+    const izElegida = izTabla(d.material, d.aislamiento, d.metodo, cargados, elegida.seccion, d.disposicionCable)!;
     iz = t.paso({ id: 'Iz', titulo: 'Intensidad admisible de la sección adoptada', simbolo: 'I_z',
       formula: `I_{z0}\\cdot K${n > 1 ? '\\cdot n' : ''}`, sustitucion: `${tex(izElegida)}\\cdot ${tex(K, 4)}${n > 1 ? '\\cdot ' + n : ''}`,
       valor: elegida.iz, unidad: 'A', referencia: referenciaDe(tabla) });

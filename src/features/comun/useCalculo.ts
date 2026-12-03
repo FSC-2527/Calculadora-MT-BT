@@ -4,6 +4,13 @@ import type { Resultado } from '../../core/comun/tipos';
 import { validar } from '../../core/comun/validacion';
 import { parsearNumero } from '../../core/comun/formato';
 
+const entradas = new WeakMap<object, unknown>();
+
+/** Entrada validada con la que se obtuvo un resultado (para la memoria exportada). */
+export function entradaDe(r: object): unknown {
+  return entradas.get(r);
+}
+
 /**
  * Enlace entre un formulario y una función del motor: valida con el esquema
  * Zod del módulo, muestra errores por campo y ejecuta el cálculo.
@@ -23,7 +30,9 @@ export function useCalculo<S extends z.ZodType, O>(esquema: S, fn: (e: z.input<S
       return;
     }
     try {
-      setResultado(fn(entrada as z.input<S>));
+      const r = fn(entrada as z.input<S>);
+      entradas.set(r, v.datos);
+      setResultado(r);
       setErrores({});
       setErrorGeneral(null);
     } catch (e) {

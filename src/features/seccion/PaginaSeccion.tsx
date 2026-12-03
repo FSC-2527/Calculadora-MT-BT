@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { calcularSeccion, esquemaSeccion } from '../../core/bt/seccion/seccion';
-import type { MetodoInstalacion } from '../../core/bt/intensidad-admisible/intensidad-admisible';
+import { ETIQUETAS_TUBO, TIPOS_TUBO, type MetodoInstalacion } from '../../core/bt/intensidad-admisible/intensidad-admisible';
 import type { Aislamiento, Material, Sistema } from '../../core/comun/tipos';
 import type { TramoInstalacion } from '../../data/normativa/bt/caida-tension';
 import type { DisposicionAgrupamiento } from '../../data/normativa/bt/factores-correccion';
 import { aBase } from '../../core/comun/unidades';
 import { formatear } from '../../core/comun/formato';
-import { Boton, CampoNumero, Casilla, Seccion, Segmentado, Selector } from '../../components/Campos';
+import { Boton, CampoNumero, Seccion, Segmentado, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
@@ -25,7 +25,8 @@ export default function PaginaSeccion() {
   const [metodo, setMetodo] = useState<MetodoInstalacion>('B1');
   const [disposicion, setDisposicion] = useState<DisposicionAgrupamiento>('empotrados-o-en-haz');
   const [tramo, setTramo] = useState<TramoInstalacion | 'libre'>('interior-otros');
-  const [bajoTubo, setBajoTubo] = useState(false);
+  const [tubo, setTubo] = useState<(typeof TIPOS_TUBO)[number]>('no');
+  const [disposicionCable, setDisposicionCable] = useState<'unipolares' | 'multipolar'>('unipolares');
   const [tempCaida, setTempCaida] = useState<'maxima' | 'estimada'>('maxima');
   const [clase, setClase] = useState<'clase2' | 'clase5'>('clase2');
   const { v, set, setValores } = useFormulario({
@@ -36,7 +37,7 @@ export default function PaginaSeccion() {
 
   const cambiarMetodo = (m: MetodoInstalacion) => {
     setMetodo(m);
-    if (m === 'enterrado') { setValores((x) => ({ ...x, temp: '25' })); setAislamiento('XLPE'); }
+    if (m === 'enterrado') setValores((x) => ({ ...x, temp: '25' }));
     else if (metodo === 'enterrado') setValores((x) => ({ ...x, temp: '40' }));
   };
 
@@ -49,7 +50,7 @@ export default function PaginaSeccion() {
       L: L === undefined || Number.isNaN(L) ? L : aBase('longitud', L, v.uL as 'm'),
       In: num(v.In), temperaturaAmbiente: num(v.temp),
       agrupamiento: { disposicion, circuitos: num(v.circuitos), separacion: num(v.separacion) },
-      resistividadTermica: num(v.resistividad), profundidad: num(v.profundidad), bajoTubo,
+      resistividadTermica: num(v.resistividad), profundidad: num(v.profundidad), tubo, disposicionCable,
       factorAdicional: num(v.fad),
       ...(tramo === 'libre' ? { limitePct: num(v.limite) } : { tramo }),
       caidaPreviaPct: num(v.previa) ?? 0, reactancia: num(v.X), conductoresParalelo: num(v.paralelo),
@@ -59,6 +60,7 @@ export default function PaginaSeccion() {
 
   const r = resultado?.valores;
   const enterrado = metodo === 'enterrado';
+  const galeria = metodo === 'galeria';
   return (
     <Pagina titulo="Sección de conductores" normativa="ITC-BT-19, ITC-BT-07, UNE-HD 60364-5-52 · ITC-BT-14/15/19 (caída de tensión)">
       <Seccion titulo="Circuito">
@@ -85,13 +87,17 @@ export default function PaginaSeccion() {
             <CampoNumero etiqueta="Profundidad" valor={v.profundidad} onChange={set('profundidad')} unidad="m" error={errores.profundidad} />
             <CampoNumero etiqueta="Nº de ternas en la zanja" valor={v.circuitos} onChange={set('circuitos')} error={errores['agrupamiento.circuitos']} />
             <CampoNumero etiqueta="Separación entre ternas" valor={v.separacion} onChange={set('separacion')} unidad="m" ayuda="0 = en contacto" />
-            <Casilla etiqueta="Bajo tubo" valor={bajoTubo} onChange={setBajoTubo} />
+            <Selector etiqueta="Tubo" valor={tubo} onChange={setTubo} opciones={TIPOS_TUBO.map((x) => ({ valor: x, texto: ETIQUETAS_TUBO[x] }))} />
           </>
         ) : (
           <>
             <Selector etiqueta="Agrupamiento" valor={disposicion} onChange={setDisposicion} opciones={OPC_DISPOSICION} />
             <CampoNumero etiqueta="Nº de circuitos agrupados" valor={v.circuitos} onChange={set('circuitos')} error={errores['agrupamiento.circuitos']} />
           </>
+        )}
+        {(enterrado || galeria) && (
+          <Selector etiqueta="Tipo de cable" valor={disposicionCable} onChange={setDisposicionCable}
+            opciones={[{ valor: 'unipolares', texto: 'Terna de unipolares' }, { valor: 'multipolar', texto: 'Cable tripolar / tetrapolar' }]} />
         )}
         <CampoNumero etiqueta="Factor de corrección adicional" valor={v.fad} onChange={set('fad')} error={errores.factorAdicional} ayuda="1 si no aplica (armónicos, sol, etc.)" />
         <CampoNumero etiqueta="Conductores en paralelo por fase" valor={v.paralelo} onChange={set('paralelo')} error={errores.conductoresParalelo} />

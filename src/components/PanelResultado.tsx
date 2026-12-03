@@ -2,6 +2,10 @@ import { useState, type ReactNode } from 'react';
 import type { Comprobacion, Resultado } from '../core/comun/tipos';
 import { formatear, texMiles, unidadTex } from '../core/comun/formato';
 import { Formula } from './Formula';
+import { usePagina } from '../features/comun/Pagina';
+import { entradaDe } from '../features/comun/useCalculo';
+import { usePreferencias } from '../store/preferencias';
+import type { Informe } from '../export/informe';
 
 export interface ValorPrincipal {
   etiqueta: string;
@@ -54,6 +58,27 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
   acciones?: ReactNode;
 }) {
   const [desarrollo, setDesarrollo] = useState(false);
+  const [exportando, setExportando] = useState<'pdf' | 'xlsx' | null>(null);
+  const [errorExport, setErrorExport] = useState<string | null>(null);
+  const pagina = usePagina();
+  const { proyecto, autor } = usePreferencias();
+  const exportar = async (tipo: 'pdf' | 'xlsx') => {
+    const inf: Informe = {
+      titulo: pagina.titulo, normativa: pagina.normativa, fecha: new Date(),
+      ...(proyecto ? { proyecto } : {}), ...(autor ? { autor } : {}),
+      entrada: entradaDe(resultado), principales, resultado: resultado as Resultado<unknown>,
+    };
+    setExportando(tipo);
+    setErrorExport(null);
+    try {
+      if (tipo === 'pdf') await (await import('../export/pdf')).descargarPdf(inf);
+      else await (await import('../export/excel')).descargarExcel(inf);
+    } catch (e) {
+      setErrorExport(`No se pudo generar el archivo: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setExportando(null);
+    }
+  };
   const hayComprob = resultado.comprobaciones.length > 0;
   return (
     <section aria-live="polite" className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -104,8 +129,17 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
         >
           {desarrollo ? 'Ocultar desarrollo' : 'Ver desarrollo'}
         </button>
+        <button type="button" onClick={() => void exportar('pdf')} disabled={exportando !== null}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800">
+          {exportando === 'pdf' ? 'Generando…' : 'Memoria PDF'}
+        </button>
+        <button type="button" onClick={() => void exportar('xlsx')} disabled={exportando !== null}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800">
+          {exportando === 'xlsx' ? 'Generando…' : 'Excel'}
+        </button>
         {acciones}
       </div>
+      {errorExport && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{errorExport}</p>}
 
       {desarrollo && (
         <div className="flex flex-col gap-3">

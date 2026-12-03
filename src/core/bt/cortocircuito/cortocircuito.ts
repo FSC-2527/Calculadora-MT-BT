@@ -238,28 +238,40 @@ export function calcularCortocircuitoBT(entrada: EntradaCortocircuitoBT): Result
 export const esquemaIccGuia = z.object({
   /** Tensión fase-neutro (V). */
   U0: positivo('Tensión fase-neutro').default(230),
-  longitud: positivo('Longitud'),
-  material,
-  seccionFase: positivo('Sección de fase'),
-  seccionNeutro: positivo('Sección de neutro').optional(),
+  tramos: z.array(z.object({
+    nombre: z.string().default(''),
+    longitud: positivo('Longitud'),
+    material,
+    seccion: positivo('Sección'),
+  })).min(1, { error: 'Indique al menos un tramo' }),
 });
 
+/** Resistividades a 20 °C indicadas en la Guía-BT Anexo 3 (Ω·mm²/m). */
+export const RESISTIVIDAD_GUIA = { Cu: 0.018, Al: 0.029 } as const;
+
 /**
- * Método simplificado de la Guía Técnica de Aplicación del REBT (Anexo 3):
- * Icc = 0,8·U / R, con R a 20 °C del bucle fase-neutro desde la CGP.
+ * Método simplificado de la Guía Técnica de Aplicación del REBT (Anexo 3, sep. 2003, rev. 1):
+ *   Icc = 0,8·U / R
+ * U: tensión fase-neutro (230 V). R: resistencia a 20 °C desde la CGP hasta el punto,
+ * calculada como en el ejemplo de la Guía: R = ρ·(2·L)/S (ida y vuelta), ρCu = 0,018 y ρAl = 0,029 Ω·mm²/m.
+ * Válido cuando el CT está fuera del edificio y se desconoce la impedancia aguas arriba.
  */
 export function calcularIccGuia(entrada: z.input<typeof esquemaIccGuia>): Resultado<{ R: number; Icc: number }> {
   const d = exigir(esquemaIccGuia, entrada);
   const t = new Traza();
-  const L = d.longitud / 1000;
-  const rf = resistencia20(d.material, d.seccionFase).r20;
-  const rn = resistencia20(d.material, d.seccionNeutro ?? d.seccionFase).r20;
-  t.usarTabla(RESISTENCIA_60228);
-  const R = t.paso({ id: 'R', titulo: 'Resistencia del bucle fase-neutro a 20 °C', simbolo: 'R', formula: '(R_f + R_n)\\cdot L',
-    sustitucion: `(${tex(rf)} + ${tex(rn)})\\cdot ${tex(L, 4)}`, valor: (rf + rn) * L, unidad: 'Ω' });
-  const Icc = t.paso({ id: 'Icc', titulo: 'Intensidad de cortocircuito (método simplificado)', simbolo: 'I_{cc}', formula: '\\dfrac{0{,}8\\cdot U}{R}',
-    sustitucion: `\\dfrac{0{,}8\\cdot ${tex(d.U0)}}{${tex(R)}}`, valor: (0.8 * d.U0) / R, unidad: 'A',
-    referencia: 'Guía Técnica de Aplicación del REBT, Anexo 3' });
-  t.aviso('verificar', 'Método simplificado de la Guía-BT Anexo 3. VERIFICAR si R debe incluir sólo el conductor de fase o el bucle fase-neutro según la edición vigente de la Guía; aquí se toma el bucle (más conservador para la Icc mínima, menos para la máxima).', 'Guía-BT Anexo 3');
+  const ref = 'Guía Técnica de Aplicación del REBT, Anexo 3';
+  let R = 0;
+  d.tramos.forEach((tr, i) => {
+    const rho = RESISTIVIDAD_GUIA[tr.material];
+    R += t.paso({ id: `R${i + 1}`, titulo: `Resistencia ${tr.nombre || 'tramo ' + (i + 1)} (ida y vuelta, 20 °C)`, simbolo: `R_{${i + 1}}`,
+      formula: '\\rho\\cdot\\dfrac{2\\cdot L}{S}', sustitucion: `${tex(rho)}\\cdot\\dfrac{2\\cdot ${tex(tr.longitud)}}{${tex(tr.seccion)}}`,
+      valor: (rho * 2 * tr.longitud) / tr.seccion, unidad: 'Ω', referencia: ref });
+  });
+  if (d.tramos.length > 1) {
+    t.paso({ id: 'R', titulo: 'Resistencia total', simbolo: 'R', formula: '\\sum R_i', valor: R, unidad: 'Ω' });
+  }
+  const Icc = t.paso({ id: 'Icc', titulo: 'Intensidad de cortocircuito máxima (método simplificado)', simbolo: 'I_{cc}', formula: '\\dfrac{0{,}8\\cdot U}{R}',
+    sustitucion: `\\dfrac{0{,}8\\cdot ${tex(d.U0)}}{${tex(R)}}`, valor: (0.8 * d.U0) / R, unidad: 'A', referencia: ref });
+  t.aviso('info', 'Método simplificado de la Guía-BT (Anexo 3): supone 0,8·U en el origen de la instalación de usuario y desprecia la reactancia. Válido cuando el CT está fuera del edificio; si no, calcule con todas las impedancias (UNE-EN 60909).', ref);
   return t.resultado({ R, Icc });
 }

@@ -143,3 +143,14 @@ export function Boton({ children, onClick, variante = 'primario', tipo = 'button
     </button>
   );
 }
+
+/** Campo de texto libre. */
+export function Campo({ etiqueta, valor, onChange, placeholder }: { etiqueta: string; valor: string; onChange: (v: string) => void; placeholder?: string }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-sm font-medium text-slate-700 dark:text-slate-300">{etiqueta}</label>
+      <input id={id} type="text" className={`${base} ${borde(undefined)}`} value={valor} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
