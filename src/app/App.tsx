@@ -72,7 +72,7 @@ function Navegacion({ onNavegar }: { onNavegar?: () => void }) {
                     {m.titulo}
                   </NavLink>
                 ) : (
-                  <span className="block cursor-not-allowed px-2 py-1.5 text-slate-400 dark:text-slate-600" title={`Disponible en la fase ${m.fase}`}>
+                  <span className="block cursor-not-allowed px-2 py-1.5 text-slate-500 dark:text-slate-400" title={`Disponible en la fase ${m.fase}`}>
                     {m.titulo} <span className="text-xs">· fase {m.fase}</span>
                   </span>
                 )}
@@ -88,6 +88,12 @@ function Navegacion({ onNavegar }: { onNavegar?: () => void }) {
 function Estructura() {
   const [menu, setMenu] = useState(false);
   const loc = useLocation();
+  useEffect(() => {
+    if (!menu) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, [menu]);
   const actual = MODULOS.find((m) => m.ruta === loc.pathname) ?? SECCIONES.find((x) => loc.pathname.startsWith(x.ruta));
   useEffect(() => { document.title = actual ? `${actual.titulo} · Calculadora Eléctrica` : 'Calculadora Eléctrica BT/MT'; }, [actual]);
   return (
@@ -109,16 +115,16 @@ function Estructura() {
           <div className="sticky top-14"><Navegacion /></div>
         </aside>
         {menu && (
-          <div className="fixed inset-0 z-30 lg:hidden" onClick={() => setMenu(false)}>
-            <div className="absolute inset-0 bg-black/40" />
-            <aside className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-white shadow-xl dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 z-30 lg:hidden">
+            <button type="button" aria-label="Cerrar menú" tabIndex={-1} className="absolute inset-0 size-full cursor-default bg-black/40" onClick={() => setMenu(false)} />
+            <aside aria-label="Menú" className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-white shadow-xl dark:bg-slate-900">
               <Navegacion onNavegar={() => setMenu(false)} />
             </aside>
           </div>
         )}
         <main className="mx-auto w-full max-w-4xl flex-1 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
           <ErrorRuta clave={loc.pathname}>
-          <Suspense fallback={<p className="p-4 text-slate-500">Cargando…</p>}>
+          <Suspense fallback={<p className="p-4 text-slate-500 dark:text-slate-400">Cargando…</p>}>
             <Routes>
               <Route path="/" element={<Inicio />} />
               <Route path="/proyectos" element={<PaginaProyectos />} />

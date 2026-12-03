@@ -22,12 +22,37 @@ export interface DatoSeccion {
   fecha: string;
 }
 
+/** Icc en un punto de la red MT (unidades SI). */
+export interface DatoCortocircuitoMT {
+  Ik3: number;
+  Sk: number;
+  Un: number;
+  origen: string;
+  fecha: string;
+}
+/** Datos de placa del transformador (unidades SI; ucc en %). */
+export interface DatoTransformador {
+  S: number;
+  ucc: number;
+  U2: number;
+  Pk?: number;
+  SkQ?: number;
+  origen: string;
+  fecha: string;
+}
+
+type Clave = 'cortocircuito' | 'seccion' | 'cortocircuitoMT' | 'transformador';
+
 interface Encadenado {
   cortocircuito?: DatoCortocircuito;
   seccion?: DatoSeccion;
+  cortocircuitoMT?: DatoCortocircuitoMT;
+  transformador?: DatoTransformador;
   enviarCortocircuito: (d: Omit<DatoCortocircuito, 'fecha'>) => void;
   enviarSeccion: (d: Omit<DatoSeccion, 'fecha'>) => void;
-  limpiar: (clave: 'cortocircuito' | 'seccion') => void;
+  enviarCortocircuitoMT: (d: Omit<DatoCortocircuitoMT, 'fecha'>) => void;
+  enviarTransformador: (d: Omit<DatoTransformador, 'fecha'>) => void;
+  limpiar: (clave: Clave) => void;
 }
 
 export const useEncadenado = create<Encadenado>()(
@@ -35,6 +60,8 @@ export const useEncadenado = create<Encadenado>()(
     (set) => ({
       enviarCortocircuito: (d) => set({ cortocircuito: { ...d, fecha: new Date().toISOString() } }),
       enviarSeccion: (d) => set({ seccion: { ...d, fecha: new Date().toISOString() } }),
+      enviarCortocircuitoMT: (d) => set({ cortocircuitoMT: { ...d, fecha: new Date().toISOString() } }),
+      enviarTransformador: (d) => set({ transformador: { ...d, fecha: new Date().toISOString() } }),
       limpiar: (clave) => set({ [clave]: undefined }),
     }),
     { name: 'calc-encadenado' },

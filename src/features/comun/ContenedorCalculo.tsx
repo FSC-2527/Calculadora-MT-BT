@@ -35,7 +35,7 @@ export function ContenedorCalculo({ ruta, modulo, Pagina }: { ruta: string; modu
     ruta, modulo, valores: {}, inicial: estado.origen?.formulario ?? null, origen: estado.origen, historial: !estado.origen,
   } : null, [estado, clave, ruta, modulo]);
 
-  if (!registro || !estado) return <p className="p-4 text-slate-500">Cargando cálculo…</p>;
+  if (!registro || !estado) return <p className="p-4 text-slate-500 dark:text-slate-400">Cargando cálculo…</p>;
   return (
     <ContextoRegistro.Provider value={registro}>
       {estado.error && <p role="alert" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{estado.error}</p>}

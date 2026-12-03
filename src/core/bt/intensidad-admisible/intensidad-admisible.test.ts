@@ -103,13 +103,13 @@ describe('BT-2a Intensidad admisible', () => {
 
   it('coherencia de tablas: Iz crece con la sección y XLPE > PVC en todos los métodos', () => {
     for (const metodo of ['A1', 'A2', 'B1', 'B2', 'C', 'E'] as const) {
+      for (const s of seccionesTabuladas('Cu', 'PVC', metodo, 3)) expect(izTabla('Cu', 'PVC', metodo, 3, s)!).toBeLessThan(izTabla('Cu', 'PVC', metodo, 2, s)!);
       for (const n of [2, 3] as const) {
         const ss = seccionesTabuladas('Cu', 'PVC', metodo, n);
         for (let i = 1; i < ss.length; i++) {
           expect(izTabla('Cu', 'PVC', metodo, n, ss[i]!)!).toBeGreaterThan(izTabla('Cu', 'PVC', metodo, n, ss[i - 1]!)!);
           expect(izTabla('Cu', 'XLPE', metodo, n, ss[i]!)!).toBeGreaterThan(izTabla('Cu', 'PVC', metodo, n, ss[i]!)!);
         }
-        if (n === 3) for (const s of ss) expect(izTabla('Cu', 'PVC', metodo, 3, s)!).toBeLessThan(izTabla('Cu', 'PVC', metodo, 2, s)!);
       }
     }
   });

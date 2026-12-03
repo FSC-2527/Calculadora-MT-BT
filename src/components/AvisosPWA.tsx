@@ -25,7 +25,7 @@ export function AvisosPWA() {
     <div role="status" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-lg pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-slate-700 dark:bg-slate-900">
       <span className="flex-1">{nueva ? 'Hay una versión nueva de la calculadora.' : '✓ La aplicación ya funciona sin conexión.'}</span>
       {nueva && <button type="button" onClick={() => void updateServiceWorker(true)} className="rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">Actualizar</button>}
-      <button type="button" aria-label="Cerrar aviso" onClick={() => { setNueva(false); setLista(false); }} className="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      <button type="button" aria-label="Cerrar aviso" onClick={() => { setNueva(false); setLista(false); }} className="rounded-lg px-2 py-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
     </div>
   );
 }

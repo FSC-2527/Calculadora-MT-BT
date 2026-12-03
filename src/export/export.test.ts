@@ -74,4 +74,22 @@ describe('Exportación', () => {
     expect(aplanarEntrada(e, '', '/mt/cortocircuito')).toContainEqual({ campo: 'Tramo 1 › Longitud (km)', valor: '5' });
     expect(aplanarEntrada({ neutro: { tipo: 'imax' } })).toContainEqual({ campo: 'Neutro › Tipo', valor: 'A tierra (Imáx de la distribuidora)' });
   });
+
+  it('firma: bloque «Fdo.:» con titulación y colegiado, y cabecera con la empresa', () => {
+    const doc = documentoPdf({ ...informe, autor: 'Ana Pérez', firma: { titulacion: 'Ingeniera Industrial', colegiado: '1234', empresa: 'Ingeniería X' } });
+    const json = JSON.stringify(doc.content);
+    expect(json).toContain('Fdo.: Ana Pérez');
+    expect(json).toContain('Colegiado nº 1234');
+    expect(typeof doc.header).toBe('function');
+    expect(JSON.stringify(documentoPdf(informe).content)).not.toContain('Fdo.:');
+  });
+
+  it('el documento PDF no comparte arrays con el resultado (pdfmake los modifica en su sitio)', () => {
+    const doc = documentoPdf(informe);
+    const listas = JSON.stringify(doc.content) && (doc.content as { ul?: unknown }[]).filter((c) => c && typeof c === 'object' && 'ul' in c).map((c) => c.ul);
+    for (const l of listas) {
+      expect(l).not.toBe(informe.resultado.normativa);
+      expect(l).not.toBe(informe.resultado.avisos);
+    }
+  });
 });

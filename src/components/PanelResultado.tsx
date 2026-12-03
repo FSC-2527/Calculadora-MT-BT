@@ -1,3 +1,5 @@
+/* Los efectos de instantánea e historial dependen a propósito solo del resultado nuevo. */
+/* oxlint-disable react/exhaustive-effect-dependencies */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Comprobacion, Resultado } from '../core/comun/tipos';
 import { formatear, texMiles, unidadTex } from '../core/comun/formato';
@@ -9,6 +11,7 @@ import type { Informe } from '../export/informe';
 import { useRegistro } from '../features/comun/registro';
 import { anadirHistorial, obtenerProyecto, type DatosCalculo } from '../store/proyectos/repositorio';
 import { GuardarCalculo } from './GuardarCalculo';
+import { limpiarFirma } from '../store/preferencias';
 
 export interface ValorPrincipal {
   etiqueta: string;
@@ -64,7 +67,7 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
   const [exportando, setExportando] = useState<'pdf' | 'xlsx' | null>(null);
   const [errorExport, setErrorExport] = useState<string | null>(null);
   const pagina = usePagina();
-  const { proyecto: proyectoPref, autor: autorPref, proyectoActivo } = usePreferencias();
+  const { proyecto: proyectoPref, autor: autorPref, proyectoActivo, firma } = usePreferencias();
   const registro = useRegistro();
 
   // Instantánea del formulario en el momento del cálculo (lo que se guarda).
@@ -86,7 +89,8 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
     if (!registro || restaurado) return;
     const t = setTimeout(() => { void anadirHistorial(datos()).catch(() => undefined); }, 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Solo al aparecer un resultado nuevo (no al cambiar otras props).
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [resultado]);
 
   const exportar = async (tipo: 'pdf' | 'xlsx') => {
@@ -97,7 +101,7 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
     const autor = p?.autor || autorPref;
     const inf: Informe = {
       titulo: pagina.titulo, normativa: pagina.normativa, fecha: new Date(), ...(registro ? { ruta: registro.ruta } : {}),
-      ...(proyecto ? { proyecto } : {}), ...(autor ? { autor } : {}),
+      ...(proyecto ? { proyecto } : {}), ...(autor ? { autor } : {}), firma: limpiarFirma(firma),
       entrada: entradaDe(resultado), principales, resultado: resultado as Resultado<unknown>,
     };
     setExportando(tipo);
@@ -122,10 +126,10 @@ export function PanelResultado<T>({ resultado, principales, extra, acciones }: {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {principales.map((p) => (
           <div key={p.etiqueta} className={`rounded-lg p-3 ${p.destacado ? 'bg-blue-50 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:ring-blue-900' : 'bg-slate-50 dark:bg-slate-800/60'}`}>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">{p.etiqueta}</dt>
+            <dt className="text-xs text-slate-600 dark:text-slate-300">{p.etiqueta}</dt>
             <dd className={`font-semibold tabular-nums ${p.destacado ? 'text-xl text-blue-900 dark:text-blue-200' : 'text-lg'}`}>
               {p.valor === null || p.valor === undefined ? '—' : formatear(p.valor, p.decimales)}
-              <span className="ml-1 text-sm font-normal text-slate-500 dark:text-slate-400">{p.unidad}</span>
+              <span className="ml-1 text-sm font-normal text-slate-600 dark:text-slate-300">{p.unidad}</span>
             </dd>
           </div>
         ))}

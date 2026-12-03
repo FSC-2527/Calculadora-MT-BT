@@ -9,6 +9,20 @@ export interface ValorInforme {
   decimales?: number;
 }
 
+export interface FirmaInforme {
+  autor?: string;
+  titulacion?: string;
+  colegiado?: string;
+  empresa?: string;
+  logo?: string;
+}
+
+/** Líneas del bloque de firma («Fdo.: …»). Vacío si no hay autor. */
+export function lineasFirma(f?: FirmaInforme): string[] {
+  if (!f?.autor) return [];
+  return [`Fdo.: ${f.autor}`, f.titulacion, f.colegiado ? `Colegiado nº ${f.colegiado}` : undefined, f.empresa].filter((x): x is string => !!x);
+}
+
 /** Todo lo necesario para generar la memoria de un cálculo (PDF o Excel). */
 export interface Informe {
   titulo: string;
@@ -16,6 +30,8 @@ export interface Informe {
   fecha: Date;
   proyecto?: string;
   autor?: string;
+  /** Firma y cabecera personalizadas (técnico, empresa, logotipo). */
+  firma?: FirmaInforme;
   /** Ruta del módulo (ajusta las etiquetas cuyas unidades dependen del módulo). */
   ruta?: string;
   entrada: unknown;
@@ -54,7 +70,7 @@ export const ETIQUETAS: Record<string, string> = {
   Kc: 'Kc (V/(Ω·m·A))', factorReduccion: 'Factor de reducción r', Ubt: 'Nivel de aislamiento BT (V)', rele: 'Relé', Ia: 'Intensidad de arranque Ia (A)', kv: 'Factor de tiempo kv',
   reenganche: 'Reenganche', rhoSuperficial: 'Resistividad superficial ρ* (Ω·m)', espesorSuperficial: 'Espesor de la capa superficial (m)', Ra1: 'Resistencia del calzado Ra1 (Ω)',
   KrNeutro: 'Kr del electrodo de neutro', U1: 'Tensión primaria U1 (V)', U2: 'Tensión secundaria U2 (V)', ucc: 'Tensión de cortocircuito ucc (%)', P0: 'Pérdidas en vacío P0 (W)',
-  Pk: 'Pérdidas en carga Pk (W)', C: 'Índice de carga C',
+  Pk: 'Pérdidas en carga Pk (W)', C: 'Índice de carga C', disposicionAire: 'Disposición al aire', bandejas: 'Nº de bandejas',
 };
 
 /** Etiquetas que cambian de unidad según el módulo (el motor MT trabaja en km y Ω/km). */
@@ -68,6 +84,7 @@ const VALORES: Record<string, string> = {
   trifasico: 'Trifásico', monofasico: 'Monofásico', imax: 'A tierra (Imáx de la distribuidora)', impedancia: 'A tierra (Rn, Xn)', aislado: 'Aislado',
   independiente: 'Tiempo independiente', dependiente: 'Tiempo dependiente', 'normal-inversa': 'Normal inversa', 'muy-inversa': 'Muy inversa',
   'extremadamente-inversa': 'Extremadamente inversa', enterrado: 'Directamente enterrado', aire: 'Al aire', inductivo: 'Inductivo', capacitivo: 'Capacitivo',
+  t15: 'Tabla 15', t16: 'Tabla 16', t17: 'Tabla 17', t18: 'Tabla 18', t19: 'Tabla 19', t20: 'Tabla 20', t21: 'Tabla 21', t22: 'Tabla 22', t23: 'Tabla 23', t24: 'Tabla 24',
   'cambio-base': 'Cambio de base', 'ohm-a-pu': 'Ω → p.u.', 'pu-a-ohm': 'p.u. → Ω', aleacion: 'Aleación de aluminio',
 };
 

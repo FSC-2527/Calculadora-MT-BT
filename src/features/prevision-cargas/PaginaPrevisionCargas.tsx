@@ -51,7 +51,7 @@ export default function PaginaPrevisionCargas() {
           error={errores.serviciosGenerales} ayuda="Ascensores, alumbrado, bombas… (simultaneidad 1)" />
       </Seccion>
       <Seccion titulo="Locales y oficinas" acciones={<Boton variante="secundario" onClick={loc.anadir}>Añadir local</Boton>}>
-        {loc.filas.length === 0 && <p className="text-sm text-slate-500 sm:col-span-2">Sin locales.</p>}
+        {loc.filas.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400 sm:col-span-2">Sin locales.</p>}
         {loc.filas.map((f, i) => (
           <FilaLista key={i} titulo={`Local ${i + 1}`} onQuitar={() => loc.quitar(i)}>
             <CampoNumero etiqueta="Superficie" valor={f.superficie} onChange={loc.actualizar(i, 'superficie')} unidad="m²" error={errores[`locales.${i}.superficie`]} />
@@ -60,7 +60,7 @@ export default function PaginaPrevisionCargas() {
         ))}
       </Seccion>
       <Seccion titulo="Garajes" acciones={<Boton variante="secundario" onClick={gar.anadir}>Añadir garaje</Boton>}>
-        {gar.filas.length === 0 && <p className="text-sm text-slate-500 sm:col-span-2">Sin garajes.</p>}
+        {gar.filas.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400 sm:col-span-2">Sin garajes.</p>}
         {gar.filas.map((f, i) => (
           <FilaLista key={i} titulo={`Garaje ${i + 1}`} onQuitar={() => gar.quitar(i)}>
             <CampoNumero etiqueta="Superficie" valor={f.superficie} onChange={gar.actualizar(i, 'superficie')} unidad="m²" error={errores[`garajes.${i}.superficie`]} />

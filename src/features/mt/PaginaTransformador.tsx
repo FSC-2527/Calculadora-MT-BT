@@ -4,9 +4,15 @@ import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useNavigate } from 'react-router-dom';
+import { useEncadenado } from '../../store/encadenado';
+import { Encadenado, txt } from '../comun/Encadenado';
+import { formatear } from '../../core/comun/formato';
 
 export default function PaginaTransformador() {
-  const { v, set } = useFormulario({ S: '630', uS: 'kVA', U1: '20', uU1: 'kV', U2: '420', uU2: 'V', ucc: '4', P0: '', Pk: '', C: '100', cos: '0,9', Scc: '', uScc: 'MVA' });
+  const navegar = useNavigate();
+  const { cortocircuitoMT: ccMT, limpiar, enviarTransformador } = useEncadenado();
+  const { v, set } = useFormulario({ S: '630', uS: 'kVA', U1: ccMT ? txt(ccMT.Un / 1000) : '20', uU1: 'kV', U2: '420', uU2: 'V', ucc: '4', P0: '', Pk: '', C: '100', cos: '0,9', Scc: txt(ccMT ? ccMT.Sk / 1e6 : undefined, 2), uScc: 'MVA' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaTransformador, calcularTransformador);
 
   const ejecutar = () => {
@@ -21,6 +27,7 @@ export default function PaginaTransformador() {
   return (
     <Pagina titulo="Transformadores" normativa="UNE-EN 60076-1 · UNE-EN 60909-0 · pérdidas según protocolo o Reglamento (UE) 548/2014">
       <Seccion titulo="Datos de placa">
+        {ccMT && <Encadenado titulo="Desde Cortocircuito MT" origen={ccMT.origen} onQuitar={() => limpiar('cortocircuitoMT')} />}
         <CampoNumero etiqueta="Potencia asignada S" valor={v.S} onChange={set('S')} unidades={['kVA', 'MVA']} unidadSel={v.uS} onUnidad={set('uS')} error={errores.S} />
         <CampoNumero etiqueta="Tensión de cortocircuito ucc" valor={v.ucc} onChange={set('ucc')} unidad="%" error={errores.ucc} />
         <CampoNumero etiqueta="Tensión primaria U1" valor={v.U1} onChange={set('U1')} unidades={['kV', 'V']} unidadSel={v.uU1} onUnidad={set('uU1')} error={errores.U1} />
@@ -44,7 +51,14 @@ export default function PaginaTransformador() {
           { etiqueta: 'Pérdidas totales', valor: r.perdidas, unidad: 'W' },
           { etiqueta: 'Caída de tensión', valor: r.caidaPct, unidad: '%', decimales: 3 },
           { etiqueta: 'Carga de rendimiento máximo', valor: r.Cmax !== undefined ? r.Cmax * 100 : undefined, unidad: '%' },
-        ]} />
+        ]} acciones={
+          <Boton variante="secundario" onClick={() => {
+            const S = numU(v.S, 'potenciaAparente', v.uS)!, U2 = numU(v.U2, 'tension', v.uU2)!, Pk = num(v.Pk), SkQ = numU(v.Scc, 'potenciaAparente', v.uScc);
+            enviarTransformador({ S, ucc: num(v.ucc)!, U2, ...(Pk ? { Pk } : {}), ...(SkQ ? { SkQ } : {}),
+              origen: `Transformador ${formatear(S / 1000)} kVA, ucc ${v.ucc} %, ${formatear(U2)} V${SkQ ? `, red ${formatear(SkQ / 1e6)} MVA` : ''}` });
+            navegar('/bt/cortocircuito');
+          }}>Usar en Cortocircuito BT →</Boton>
+        } />
       )}
     </Pagina>
   );

@@ -36,3 +36,31 @@ describe('MT-1 Intensidad admisible de cables MT (ITC-LAT 06)', () => {
     expect(() => calcularIntensidadMT({ seccion: 16 })).toThrow(/no tabulada/);
   });
 });
+
+describe('Agrupamiento al aire (ITC-LAT 06 tablas 15 a 24)', () => {
+  // HEPR Al 150 al aire, 40 °C: Iz0 tabla 13 (valor del motor) × factor de tabla.
+  const base = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40 }).valores.Iz;
+  it('tabla 16: 3 ternos en 2 bandejas perforadas → 0,93', () => {
+    const r = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40, ternas: 3, bandejas: 2, disposicionAire: 't16' });
+    expect(r.valores.factorTotal).toBeCloseTo(0.93, 10);
+    expect(r.valores.Iz).toBeCloseTo(base * 0.93, 9);
+  });
+  it('tabla 19: 4 ternos (no tabulado) → se toma 6 (0,68), del lado de la seguridad', () => {
+    const r = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40, ternas: 4, disposicionAire: 't19' });
+    expect(r.valores.factorTotal).toBeCloseTo(0.68, 10);
+    expect(r.avisos.some((a) => a.mensaje.includes('6 cables/ternos'))).toBe(true);
+  });
+  it('tabla 20: 5 cables en 5 bandejas → «> 3» (0,64)', () => {
+    const r = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40, ternas: 5, bandejas: 5, disposicionAire: 't20' });
+    expect(r.valores.factorTotal).toBeCloseTo(0.64, 10);
+  });
+  it('tabla 24: 3 ternos unipolares en contacto con la pared → 0,84', () => {
+    const r = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40, ternas: 3, disposicionAire: 't24' });
+    expect(r.valores.factorTotal).toBeCloseTo(0.84, 10);
+  });
+  it('tabla 17: 12 ternos (fuera de tabla) → último valor (0,86) con advertencia', () => {
+    const r = calcularIntensidadMT({ material: 'Al', aislamiento: 'HEPR', seccion: 150, instalacion: 'aire', temperatura: 40, ternas: 12, disposicionAire: 't17' });
+    expect(r.valores.factorTotal).toBeCloseTo(0.86, 10);
+    expect(r.avisos.some((a) => a.nivel === 'advertencia')).toBe(true);
+  });
+});

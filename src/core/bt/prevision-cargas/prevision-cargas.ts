@@ -78,7 +78,7 @@ export function calcularPrevisionCargas(entrada: EntradaPrevisionCargas): Result
     const media = t.paso({ id: 'Pmedia', titulo: 'Potencia media por vivienda', simbolo: '\\bar P', formula: '\\sum n_i P_i / n',
       sustitucion: `${texMiles(suma)}/${n}`, valor: suma / n, unidad: 'W', referencia: 'ITC-BT-10 ap. 3.1' });
     coef = t.paso({ id: 'coef', titulo: 'Coeficiente de simultaneidad', simbolo: 'C_s',
-      formula: d.tarifaNocturna ? 'n \;(\\text{tarifa nocturna})' : n <= 21 ? '\\text{tabla 1}' : '15{,}3+(n-21)\\cdot 0{,}5',
+      formula: d.tarifaNocturna ? 'n \\;(\\text{tarifa nocturna})' : n <= 21 ? '\\text{tabla 1}' : '15{,}3+(n-21)\\cdot 0{,}5',
       sustitucion: d.tarifaNocturna ? `${n}` : n <= 21 ? `n = ${n}` : `15{,}3+(${n}-21)\\cdot 0{,}5`,
       valor: coeficienteSimultaneidad(n, d.tarifaNocturna), unidad: '', referencia: referenciaDe(SIMULTANEIDAD_VIVIENDAS) });
     Pviv = t.paso({ id: 'Pviv', titulo: 'Carga del conjunto de viviendas', simbolo: 'P_1', formula: '\\bar P\\cdot C_s',
@@ -94,15 +94,15 @@ export function calcularPrevisionCargas(entrada: EntradaPrevisionCargas): Result
   d.locales.forEach((l, i) => {
     const p = Math.max(l.ratio * l.superficie, C.localesMinimo);
     if (l.ratio < C.localesWm2) t.aviso('advertencia', `Local ${i + 1}: ratio inferior a ${C.localesWm2} W/m².`, 'ITC-BT-10 ap. 3.3');
-    Ploc += t.paso({ id: `loc${i + 1}`, titulo: `Local u oficina ${i + 1}`, simbolo: `P_{loc,${i + 1}}`, formula: `\\max(r\\cdot S;\;${texMiles(C.localesMinimo)})`,
-      sustitucion: `\\max(${tex(l.ratio)}\\cdot ${tex(l.superficie)};\;${texMiles(C.localesMinimo)})`, valor: p, unidad: 'W', referencia: 'ITC-BT-10 ap. 3.3' });
+    Ploc += t.paso({ id: `loc${i + 1}`, titulo: `Local u oficina ${i + 1}`, simbolo: `P_{loc,${i + 1}}`, formula: `\\max(r\\cdot S;\\;${texMiles(C.localesMinimo)})`,
+      sustitucion: `\\max(${tex(l.ratio)}\\cdot ${tex(l.superficie)};\\;${texMiles(C.localesMinimo)})`, valor: p, unidad: 'W', referencia: 'ITC-BT-10 ap. 3.3' });
   });
 
   let Pgar = 0;
   d.garajes.forEach((g, i) => {
     const r = g.ventilacion === 'natural' ? C.garajeNaturalWm2 : C.garajeForzadaWm2;
     Pgar += t.paso({ id: `gar${i + 1}`, titulo: `Garaje ${i + 1} (ventilación ${g.ventilacion})`, simbolo: `P_{gar,${i + 1}}`,
-      formula: `\\max(${r}\\cdot S;\;${texMiles(C.garajeMinimo)})`, sustitucion: `\\max(${r}\\cdot ${tex(g.superficie)};\;${texMiles(C.garajeMinimo)})`,
+      formula: `\\max(${r}\\cdot S;\\;${texMiles(C.garajeMinimo)})`, sustitucion: `\\max(${r}\\cdot ${tex(g.superficie)};\\;${texMiles(C.garajeMinimo)})`,
       valor: Math.max(r * g.superficie, C.garajeMinimo), unidad: 'W', referencia: 'ITC-BT-10 ap. 3.4' });
   });
 

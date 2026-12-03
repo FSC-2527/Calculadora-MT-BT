@@ -12,7 +12,11 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc -b --noEmit",
-    "normativa:pendientes": "tsx scripts/normativa-pendientes.ts"
+    "normativa:pendientes": "tsx scripts/normativa-pendientes.ts",
+    "lint": "oxlint --deny-warnings",
+    "e2e": "playwright test",
+    "iconos": "node scripts/generar-iconos.cjs",
+    "verificar": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
@@ -26,6 +30,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/katex": "^0.16.8",
     "@types/node": "^26.6.11",
@@ -35,6 +41,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.8",
+    "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

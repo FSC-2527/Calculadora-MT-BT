@@ -46,14 +46,14 @@ export default function PaginaNormativa() {
                 </span>
               </div>
               <p className="text-slate-600 dark:text-slate-400">📖 {t.fuente}{t.apartado ? `, ${t.apartado}` : ''}</p>
-              {t.notas && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t.notas}</p>}
+              {t.notas && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t.notas}</p>}
               {t.entradasVerificar.length > 0 && (
                 <ul className="mt-1 list-inside list-disc text-xs text-fuchsia-800 dark:text-fuchsia-300">
                   {t.entradasVerificar.map((e) => <li key={e.clave}>VERIFICAR «{e.clave}»{e.nota ? `: ${e.nota}` : ''}</li>)}
                 </ul>
               )}
               {t.revision && <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">Revisado por {t.revision.por} ({t.revision.fecha})</p>}
-              <p className="mt-1 font-mono text-[11px] text-slate-400">src/data/normativa/{t.archivo} · {t.id}</p>
+              <p className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">src/data/normativa/{t.archivo} · {t.id}</p>
             </li>
           );
         })}

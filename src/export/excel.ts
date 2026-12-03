@@ -1,6 +1,6 @@
 import type { Workbook, Worksheet } from 'exceljs';
 import type { DatosProyectoInforme } from './pdf';
-import { AVISO_LEGAL, type Informe, aplanarEntrada, lineaPaso, nombreArchivo, SIMBOLO_OPERADOR } from './informe';
+import { AVISO_LEGAL, type Informe, lineasFirma, aplanarEntrada, lineaPaso, nombreArchivo, SIMBOLO_OPERADOR } from './informe';
 import { latexATexto } from './texto';
 
 /** Rellena un libro ExcelJS con el informe (datos numéricos como números). */
@@ -30,6 +30,7 @@ export function rellenarLibro(wb: Workbook, inf: Informe): void {
   cab(res, ['Magnitud', 'Valor', 'Unidad']);
   for (const p of inf.principales) if (p.valor !== null && p.valor !== undefined) res.addRow([p.etiqueta, p.valor, p.unidad]);
   res.addRow([]);
+  for (const l of lineasFirma({ ...inf.firma, ...(inf.autor ? { autor: inf.autor } : {}) })) res.addRow([l]);
   res.addRow([AVISO_LEGAL]).font = { italic: true, size: 8 };
 
   const ent = wb.addWorksheet('Datos de partida');
@@ -92,6 +93,7 @@ export function rellenarLibroProyecto(wb: Workbook, p: DatosProyectoInforme, inf
     if (c !== null) f.getCell(4).font = { bold: true, color: { argb: c ? verde : rojo } };
   });
   res.addRow([]);
+  for (const l of lineasFirma({ ...p.firma, ...(p.autor ? { autor: p.autor } : {}) })) res.addRow([l]);
   res.addRow([AVISO_LEGAL]).font = { italic: true, size: 8 };
 
   informes.forEach((inf, i) => {

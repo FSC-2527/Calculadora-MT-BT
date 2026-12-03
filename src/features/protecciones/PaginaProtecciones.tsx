@@ -2,7 +2,6 @@ import { calcularProtecciones, esquemaProtecciones, ETIQUETAS_DISPOSITIVO, TIPOS
 import type { CurvaPIA, TipoDispositivo } from '../../data/normativa/bt/protecciones';
 import type { Aislamiento, Material } from '../../core/comun/tipos';
 import { aBase } from '../../core/comun/unidades';
-import { formatear } from '../../core/comun/formato';
 import { Boton, CampoNumero, Casilla, Seccion, Segmentado, Selector } from '../../components/Campos';
 import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
@@ -10,18 +9,8 @@ import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_AISLAMIENTO, OPC_MATERIAL } from '../comun/opciones';
 import { useEncadenado } from '../../store/encadenado';
+import { Encadenado, txt } from '../comun/Encadenado';
 import { useEstado } from '../comun/registro';
-
-const txt = (x: number | undefined, d?: number) => (x === undefined ? '' : formatear(x, d).replace(/\./g, ''));
-
-function Encadenado({ titulo, origen, onQuitar }: { titulo: string; origen: string; onQuitar: () => void }) {
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900 sm:col-span-2 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-      <span>🔗 <strong>{titulo}:</strong> {origen}</span>
-      <button type="button" onClick={onQuitar} className="text-xs underline">Quitar</button>
-    </div>
-  );
-}
 
 export default function PaginaProtecciones() {
   const { cortocircuito: cc, seccion: sc, limpiar } = useEncadenado();

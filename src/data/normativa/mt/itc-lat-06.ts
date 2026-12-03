@@ -179,3 +179,61 @@ export const PANTALLA_MT: TablaNormativa<{ minimoA1s: number; K: Record<Material
     + 'El método adiabático es conservador frente al no adiabático de la UNE 21192.',
   datos: { minimoA1s: 1000, K: { Cu: 226, Al: 148 }, beta: { Cu: 234.5, Al: 228 }, thetaInicial: 70, thetaFinal: 180 },
 };
+
+/**
+ * Disposición de cables al aire agrupados (tablas 15 a 24). `filas`: nº de bandejas
+ * (o 1 si la tabla no distingue bandejas) → nº de cables o ternos → factor.
+ * En la tabla 20 la clave 4 representa «> 3».
+ */
+export interface TablaAgrupamientoAire {
+  tabla: number;
+  descripcion: string;
+  bandejas: boolean;
+  filas: Record<number, Record<number, number>>;
+}
+
+export const DISPOSICIONES_AIRE_MT = ['t15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23', 't24'] as const;
+export type DisposicionAireMT = (typeof DISPOSICIONES_AIRE_MT)[number];
+
+export const FACTOR_AGRUPAMIENTO_AIRE_MT: TablaNormativa<Record<DisposicionAireMT, TablaAgrupamientoAire>> = {
+  id: 'itc-lat-06-tablas15-24', titulo: 'Factores de corrección para cables al aire agrupados', fuente: 'ITC-LAT 06 (RD 223/2008)',
+  apartado: 'Ap. 6.1.3.2.3, tablas 15 a 24', estado: 'confirmado', revision: REVISION,
+  notas: 'En las tablas 15 a 20 los ternos son tres cables juntos; en las 21 a 24, tres cables separados un diámetro. '
+    + 'La tabla 16 recoge literalmente 0,73 y 0,69 para 9 ternos en 2 y 3 bandejas (valores anómalos frente a la fila de 6 bandejas, 0,86).',
+  datos: {
+    t15: { tabla: 15, bandejas: true, descripcion: 'Tripolares o ternos sobre bandejas continuas, separación = d',
+      filas: { 1: { 1: 0.95, 2: 0.9, 3: 0.88, 6: 0.85, 9: 0.84 }, 2: { 1: 0.9, 2: 0.85, 3: 0.83, 6: 0.81, 9: 0.8 }, 3: { 1: 0.88, 2: 0.83, 3: 0.81, 6: 0.79, 9: 0.78 }, 6: { 1: 0.86, 2: 0.81, 3: 0.79, 6: 0.77, 9: 0.76 } } },
+    t16: { tabla: 16, bandejas: true, descripcion: 'Tripolares o ternos sobre bandejas perforadas, separación = d',
+      filas: { 1: { 1: 1, 2: 0.98, 3: 0.96, 6: 0.93, 9: 0.92 }, 2: { 1: 1, 2: 0.95, 3: 0.93, 6: 0.9, 9: 0.73 }, 3: { 1: 1, 2: 0.94, 3: 0.92, 6: 0.89, 9: 0.69 }, 6: { 1: 1, 2: 0.93, 3: 0.9, 6: 0.87, 9: 0.86 } } },
+    t17: { tabla: 17, bandejas: false, descripcion: 'Tripolares o ternos sobre estructuras o pared, separación = d',
+      filas: { 1: { 1: 1, 2: 0.93, 3: 0.9, 6: 0.87, 9: 0.86 } } },
+    t18: { tabla: 18, bandejas: true, descripcion: 'Tripolares o ternos en contacto entre sí y con la pared, sobre bandejas',
+      filas: { 1: { 2: 0.84, 3: 0.8, 6: 0.75, 9: 0.73 }, 2: { 2: 0.8, 3: 0.76, 6: 0.71, 9: 0.69 }, 3: { 2: 0.78, 3: 0.74, 6: 0.7, 9: 0.68 }, 6: { 2: 0.76, 3: 0.72, 6: 0.68, 9: 0.66 } } },
+    t19: { tabla: 19, bandejas: false, descripcion: 'Tripolares o ternos en contacto entre sí, sobre estructura o pared',
+      filas: { 1: { 1: 0.95, 2: 0.78, 3: 0.73, 6: 0.68, 9: 0.66 } } },
+    t20: { tabla: 20, bandejas: true, descripcion: 'Tripolares o ternos con separación entre d/4 y d, sobre bandeja perforada',
+      filas: { 1: { 1: 1, 2: 0.93, 3: 0.87, 4: 0.83 }, 2: { 1: 0.89, 2: 0.83, 3: 0.79, 4: 0.75 }, 3: { 1: 0.8, 2: 0.76, 3: 0.72, 4: 0.69 }, 4: { 1: 0.75, 2: 0.7, 3: 0.66, 4: 0.64 } } },
+    t21: { tabla: 21, bandejas: true, descripcion: 'Unipolares sobre bandejas continuas, separación = d',
+      filas: { 1: { 1: 0.92, 2: 0.89, 3: 0.88 }, 2: { 1: 0.87, 2: 0.84, 3: 0.83 }, 3: { 1: 0.84, 2: 0.82, 3: 0.81 }, 6: { 1: 0.82, 2: 0.8, 3: 0.79 } } },
+    t22: { tabla: 22, bandejas: true, descripcion: 'Unipolares sobre bandejas perforadas, separación = d',
+      filas: { 1: { 1: 1, 2: 0.97, 3: 0.96 }, 2: { 1: 0.97, 2: 0.94, 3: 0.93 }, 3: { 1: 0.96, 2: 0.93, 3: 0.92 }, 6: { 1: 0.94, 2: 0.91, 3: 0.9 } } },
+    t23: { tabla: 23, bandejas: false, descripcion: 'Unipolares unos sobre otros en estructura o pared, separados de la pared ≥ 2 cm',
+      filas: { 1: { 2: 0.91, 3: 0.89 } } },
+    t24: { tabla: 24, bandejas: false, descripcion: 'Unipolares unos sobre otros en estructura o pared, en contacto con la pared',
+      filas: { 1: { 2: 0.86, 3: 0.84 } } },
+  },
+};
+
+/**
+ * Busca el factor en una tabla de agrupamiento al aire. Valores no tabulados:
+ * se toma la fila/columna inmediata superior (más desfavorable); por encima del máximo, el máximo.
+ */
+export function factorAgrupamientoAire(t: TablaAgrupamientoAire, ternos: number, bandejas: number):
+  { factor: number; ternosTabla: number; bandejasTabla: number; extrapolado: boolean } {
+  const clave = (claves: number[], x: number) => claves.find((k) => k >= x) ?? claves.at(-1)!;
+  const filas = Object.keys(t.filas).map(Number).sort((a, b) => a - b);
+  const b = t.bandejas ? clave(filas, bandejas) : 1;
+  const cols = Object.keys(t.filas[b]!).map(Number).sort((a, c) => a - c);
+  const n = clave(cols, ternos);
+  return { factor: t.filas[b]![n]!, ternosTabla: n, bandejasTabla: b, extrapolado: ternos > cols.at(-1)! || (t.bandejas && bandejas > filas.at(-1)!) };
+}

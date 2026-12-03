@@ -177,7 +177,7 @@ export async function vaciarHistorial(): Promise<void> {
 export async function exportarProyecto(id: string): Promise<Exportacion> {
   const p = await obtenerProyecto(id);
   if (!p) throw new Error('El proyecto no existe.');
-  const { id: _i, creado: _c, modificado: _m, ...proyecto } = p;
+  const { id: _i, creado: _cr, modificado: _m, ...proyecto } = p;
   const calculos = (await listarCalculos(id)).map(({ id: _id, proyectoId: _p, creado: _c, ...c }) => c);
   return plano({ formato: FORMATO_EXPORTACION, version: VERSION_EXPORTACION, exportado: ahora(), proyecto, calculos });
 }

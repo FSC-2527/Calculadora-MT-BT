@@ -10,6 +10,7 @@ import { Pagina } from '../comun/Pagina';
 import { num, useCalculo, useFormulario } from '../comun/useCalculo';
 import { OPC_MATERIAL } from '../comun/opciones';
 import { useEncadenado } from '../../store/encadenado';
+import { Encadenado, txt } from '../comun/Encadenado';
 import { useEstado } from '../comun/registro';
 
 type TipoOrigen = 'red-trafo' | 'icc-conocida';
@@ -21,10 +22,12 @@ const nuevoTramo = (): TramoForm => ({ id: sig++, nombre: '', longitud: '', mate
 export default function PaginaCortocircuito() {
   const navegar = useNavigate();
   const enviar = useEncadenado((s) => s.enviarCortocircuito);
+  const { transformador: tr, limpiar } = useEncadenado();
   const [tipo, setTipo] = useEstado<TipoOrigen>('tipo', 'red-trafo');
   const [tramos, setTramos] = useEstado<TramoForm[]>('tramos', [nuevoTramo()]);
   const { v, set } = useFormulario({
-    Un: '400', SkQ: '500', SkQmin: '', Sr: '630', ukr: '4', Pkr: '6500', UrBT: '420', nTrafos: '1', Ik3: '', RX: '0,3', thetaE: '145',
+    Un: '400', SkQ: tr?.SkQ ? txt(tr.SkQ / 1e6, 2) : '500', SkQmin: '', Sr: tr ? txt(tr.S / 1000) : '630', ukr: tr ? txt(tr.ucc) : '4',
+    Pkr: tr?.Pk ? txt(tr.Pk) : '6500', UrBT: tr ? txt(tr.U2) : '420', nTrafos: '1', Ik3: '', RX: '0,3', thetaE: '145',
   });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaCortocircuitoBT, calcularCortocircuitoBT);
   const setTramo = (id: number, campo: keyof TramoForm, valor: string) =>
@@ -51,6 +54,7 @@ export default function PaginaCortocircuito() {
   return (
     <Pagina titulo="Cortocircuito en BT" normativa="UNE-EN 60909-0:2016 · ITC-BT-22 · Guía-BT Anexo 3">
       <Seccion titulo="Alimentación">
+        {tr && <Encadenado titulo="Desde Transformador" origen={tr.origen} onQuitar={() => limpiar('transformador')} />}
         <Segmentado etiqueta="Definir el origen por" valor={tipo} onChange={setTipo}
           opciones={[{ valor: 'red-trafo', texto: 'Red MT + transformador' }, { valor: 'icc-conocida', texto: 'Icc conocida' }]} />
         <CampoNumero etiqueta="Tensión nominal BT Un" valor={v.Un} onChange={set('Un')} unidad="V" error={e('Un')} />
@@ -106,7 +110,7 @@ export default function PaginaCortocircuito() {
           extra={
             <div className="overflow-x-auto text-sm">
               <table className="w-full text-right tabular-nums">
-                <thead className="text-xs text-slate-500">
+                <thead className="text-xs text-slate-500 dark:text-slate-400">
                   <tr><th className="text-left">Punto</th><th>I"k3 máx (kA)</th><th>ip (kA)</th><th>I"k2 mín (kA)</th><th>I"k1 mín (kA)</th></tr>
                 </thead>
                 <tbody>

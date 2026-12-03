@@ -33,6 +33,8 @@ export function useEstado<T>(clave: string, inicial: T | (() => T)): [T, Dispatc
     if (reg?.inicial && clave in reg.inicial) return reg.inicial[clave] as T;
     return typeof inicial === 'function' ? (inicial as () => T)() : inicial;
   });
+  // Registro deliberadamente mutable: es un almacén de lectura bajo demanda, no estado de React.
+  // oxlint-disable-next-line react/immutability
   if (reg) reg.valores[clave] = valor;
   return [valor, setValor];
 }

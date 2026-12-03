@@ -32,6 +32,9 @@ npm run dev          # servidor de desarrollo en http://localhost:5173
 npm test             # tests del motor de cálculo (Vitest)
 npm run coverage     # cobertura del motor
 npm run typecheck    # comprobación de tipos
+npm run lint         # análisis estático (oxlint; TypeScript 7 no es compatible con typescript-eslint)
+npm run e2e          # pruebas de navegador y accesibilidad (Playwright + axe) sobre la build
+npm run verificar    # tipos + lint + tests + build
 npm run build        # compilación de producción en dist/
 npm run preview      # sirve dist/ en http://localhost:4173
 npm run normativa:pendientes   # lista de valores normativos a VERIFICAR
@@ -43,7 +46,9 @@ La aplicación es estática (no tiene servidor ni envía datos a ninguna parte):
 publicar la carpeta `dist/` en cualquier hosting estático.
 
 - **Cloudflare Pages / Netlify / Vercel**: comando de build `npm run build`, carpeta de salida `dist`.
-- **GitHub Pages**: publicar `dist/` (p. ej. con la acción `actions/deploy-pages`). Las rutas
+- **GitHub Pages** (recomendado): el flujo `.github/workflows/ci.yml` ejecuta tipos, lint, tests,
+  build, pruebas de navegador y accesibilidad en cada cambio, y publica `dist/` al hacer push a
+  `main`. Basta con activar *Settings → Pages → Source: GitHub Actions* en el repositorio. Las rutas
   usan `#/` (HashRouter), por lo que no hace falta configurar redirecciones.
 
 La build usa base relativa (`base: './'`), así que funciona también en una subruta
@@ -130,3 +135,9 @@ a *Protecciones* («Usar en Protecciones →»). Los datos enviados se muestran 
 Cada módulo incluye al menos un caso resuelto a mano, documentado en el propio test
 con su desarrollo. Además, `src/core/latex.test.ts` comprueba que todo el LaTeX que genera el
 motor se renderiza sin errores.
+
+Pruebas de navegador (`e2e/`, Playwright, perfiles móvil y escritorio en modo oscuro):
+carga de todos los módulos, cálculo y memorias PDF/Excel, encadenado MT → transformador → BT,
+ciclo completo de proyectos (guardar, reabrir, actualizar, exportar, importar), funcionamiento
+sin conexión y auditoría WCAG 2.1 AA con axe-core. Si el Chromium no está en la caché de
+Playwright, indique su ruta con `PW_CHROMIUM=/ruta/a/chromium npm run e2e`.

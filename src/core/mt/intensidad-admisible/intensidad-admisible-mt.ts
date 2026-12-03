@@ -6,8 +6,7 @@ import { exigir, material, positivo } from '../../comun/validacion';
 import { interpolar } from '../../comun/tablas';
 import {
   FACTOR_AGRUPAMIENTO_MT, FACTOR_PROFUNDIDAD_MT, FACTOR_RESISTIVIDAD_MT, FACTOR_TEMP_AIRE_MT, FACTOR_TEMP_TERRENO_MT,
-  IZ_ITC_LAT_06, TEMPERATURAS_MT, type AislamientoMT, type InstalacionMT,
-} from '../../../data/normativa/mt/itc-lat-06';
+  IZ_ITC_LAT_06, TEMPERATURAS_MT, type AislamientoMT, type InstalacionMT, FACTOR_AGRUPAMIENTO_AIRE_MT, DISPOSICIONES_AIRE_MT, factorAgrupamientoAire, type DisposicionAireMT } from '../../../data/normativa/mt/itc-lat-06';
 import { referenciaDe } from '../../../data/normativa/esquema';
 
 /**
@@ -34,6 +33,9 @@ export const esquemaIntensidadMT = z.object({
   profundidad: positivo('Profundidad').default(1),
   ternas: z.number().int().min(1, { error: 'Nº de ternas mínimo 1' }).default(1),
   separacion: z.number().min(0).default(0),
+  /** Disposición al aire agrupada (tablas 15 a 24). */
+  disposicionAire: z.enum(DISPOSICIONES_AIRE_MT).optional(),
+  bandejas: z.number().int().min(1, { error: 'Nº de bandejas mínimo 1' }).default(1),
   factorAdicional: positivo('Factor adicional').default(1),
   /** Intensidad de servicio para comprobar (opcional). */
   Ib: positivo('Intensidad de servicio').optional(),
@@ -120,8 +122,20 @@ export function calcularIntensidadMT(entrada: EntradaIntensidadMT): Resultado<Sa
       factores.push({ s: 'F_g', v: t.paso({ id: 'Fg', titulo: `Agrupamiento: ${d.ternas} ternos separados ${formatear(d.separacion)} m`, simbolo: 'F_g', formula: '\\text{tabla 10}',
         valor: fg, unidad: '', referencia: referenciaDe(FACTOR_AGRUPAMIENTO_MT) }) });
     }
+  } else if (d.disposicionAire) {
+    t.usarTabla(FACTOR_AGRUPAMIENTO_AIRE_MT);
+    const tab = FACTOR_AGRUPAMIENTO_AIRE_MT.datos[d.disposicionAire as DisposicionAireMT];
+    const r = factorAgrupamientoAire(tab, d.ternas, d.bandejas);
+    const refT = `ITC-LAT 06 tabla ${tab.tabla}`;
+    if (r.ternosTabla !== d.ternas || (tab.bandejas && r.bandejasTabla !== d.bandejas)) {
+      t.aviso(r.extrapolado ? 'advertencia' : 'info', r.extrapolado
+        ? `Fuera del rango de la tabla ${tab.tabla}: se aplica el último valor tabulado; justificar con la UNE 21144.`
+        : `Valor no tabulado: se toma el de ${r.ternosTabla} cables/ternos${tab.bandejas ? ` y ${r.bandejasTabla} bandeja(s)` : ''} (más desfavorable).`, refT);
+    }
+    factores.push({ s: 'F_g', v: t.paso({ id: 'Fg', titulo: `Agrupamiento al aire: ${tab.descripcion} · ${d.ternas} cable(s)/terno(s)${tab.bandejas ? `, ${d.bandejas} bandeja(s)` : ''}`,
+      simbolo: 'F_g', formula: `\text{tabla ${tab.tabla}}`, valor: r.factor, unidad: '', referencia: refT }) });
   } else if (d.ternas > 1) {
-    t.aviso('verificar', 'Agrupamiento al aire: los factores de las tablas 15 a 24 de la ITC-LAT 06 no están cargados; introdúzcalo como factor adicional.', 'ITC-LAT 06 tablas 15-24');
+    t.aviso('advertencia', 'Agrupamiento al aire: seleccione la disposición (tablas 15 a 24 de la ITC-LAT 06) para aplicar el factor.', 'ITC-LAT 06 tablas 15-24');
   }
 
   if (d.factorAdicional !== 1) {

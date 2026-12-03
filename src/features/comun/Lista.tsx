@@ -6,9 +6,9 @@ import { Boton } from '../../components/Campos';
 export function useLista<T extends Record<string, string>>(inicial: T[], nueva: () => T, clave = 'lista') {
   const [filas, setFilas] = useEstado<T[]>(clave, inicial);
   const actualizar = useCallback(<K extends keyof T>(i: number, k: K) => (v: T[K]) =>
-    setFilas((f) => f.map((x, j) => (j === i ? { ...x, [k]: v } : x))), []);
-  const anadir = useCallback(() => setFilas((f) => [...f, nueva()]), [nueva]);
-  const quitar = useCallback((i: number) => setFilas((f) => f.filter((_, j) => j !== i)), []);
+    setFilas((f) => f.map((x, j) => (j === i ? { ...x, [k]: v } : x))), [setFilas]);
+  const anadir = useCallback(() => setFilas((f) => [...f, nueva()]), [nueva, setFilas]);
+  const quitar = useCallback((i: number) => setFilas((f) => f.filter((_, j) => j !== i)), [setFilas]);
   return { filas, actualizar, anadir, quitar, setFilas };
 }
 

@@ -69,8 +69,8 @@ export default function PaginaProyectos() {
           </div>
         </Seccion>
       )}
-      {proyectos === null ? <p className="text-slate-500">Cargando…</p> : proyectos.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500 dark:border-slate-700">
+      {proyectos === null ? <p className="text-slate-500 dark:text-slate-400">Cargando…</p> : proyectos.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500 dark:text-slate-400 dark:border-slate-700">
           <p>Aún no hay proyectos.</p>
           <p className="text-sm">Cree uno, o haga un cálculo y pulse «Guardar en proyecto».</p>
         </div>
@@ -85,7 +85,7 @@ export default function PaginaProyectos() {
                   {p.id === proyectoActivo && <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">Activo</span>}
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400">{[p.cliente, p.ubicacion].filter(Boolean).join(' · ') || '—'}</p>
-                <p className="mt-1 text-xs text-slate-500">{p.n} cálculo{p.n === 1 ? '' : 's'} · modificado {fechaCorta(p.modificado)}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{p.n} cálculo{p.n === 1 ? '' : 's'} · modificado {fechaCorta(p.modificado)}</p>
               </Link>
             </li>
           ))}

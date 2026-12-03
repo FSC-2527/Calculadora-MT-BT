@@ -82,8 +82,8 @@ export interface SalidaFactores {
   total: number;
 }
 
-export function tablaIzAire(material: Material, ais: Aislamiento, cargados: 2 | 3): TablaNormativa<TablaIz> | undefined {
-  if (material !== 'Cu') return undefined; // VERIFICAR: tablas de Al (UNE-HD 60364-5-52) pendientes de cargar
+export function tablaIzAire(mat: Material, ais: Aislamiento, cargados: 2 | 3): TablaNormativa<TablaIz> | undefined {
+  if (mat !== 'Cu') return undefined; // VERIFICAR: tablas de Al (UNE-HD 60364-5-52) pendientes de cargar
   if (ais === 'PVC') return cargados === 2 ? IZ_CU_PVC_2 : IZ_CU_PVC_3;
   return cargados === 2 ? IZ_CU_XLPE_2 : IZ_CU_XLPE_3;
 }
@@ -92,32 +92,32 @@ export function tablaIzAire(material: Material, ais: Aislamiento, cargados: 2 | 
  * Iz0 de tabla (A) o undefined si la combinación no está tabulada.
  * En la ITC-BT-07 enterrada, dos conductores cargados → × 1,225 (notas 2 y 3 de las tablas 4 y 5).
  */
-export function izTabla(material: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3, seccion: number, disp: DisposicionCable = 'unipolares'): number | undefined {
+export function izTabla(mat: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3, seccion: number, disp: DisposicionCable = 'unipolares'): number | undefined {
   if (metodo === 'enterrado') {
-    const v = izITC07(IZ_ITC_BT_07_ENTERRADO.datos[material], seccion, disp, ais);
+    const v = izITC07(IZ_ITC_BT_07_ENTERRADO.datos[mat], seccion, disp, ais);
     return v === undefined ? undefined : cargados === 2 ? v * FACTOR_BAJO_TUBO_ITC_BT_07.datos.factorDosUnipolares : v;
   }
-  if (metodo === 'galeria') return izITC07(IZ_ITC_BT_07_GALERIA.datos[material], seccion, disp, ais);
-  const tabla = tablaIzAire(material, ais, cargados);
+  if (metodo === 'galeria') return izITC07(IZ_ITC_BT_07_GALERIA.datos[mat], seccion, disp, ais);
+  const tabla = tablaIzAire(mat, ais, cargados);
   if (!tabla) return undefined;
   const col = tabla.datos.columnas.indexOf(metodo as MetodoAire);
   const fila = tabla.datos.filas.find((f) => f[0] === seccion);
   return fila ? fila[col + 1] : undefined;
 }
 
-export function tablaIzUsada(material: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3): TablaNormativa<unknown> | undefined {
+export function tablaIzUsada(mat: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3): TablaNormativa<unknown> | undefined {
   if (metodo === 'enterrado') return IZ_ITC_BT_07_ENTERRADO;
   if (metodo === 'galeria') return IZ_ITC_BT_07_GALERIA;
-  return tablaIzAire(material, ais, cargados);
+  return tablaIzAire(mat, ais, cargados);
 }
 
 /** Secciones tabuladas disponibles para la combinación dada. */
-export function seccionesTabuladas(material: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3, disp: DisposicionCable = 'unipolares'): number[] {
+export function seccionesTabuladas(mat: Material, ais: Aislamiento, metodo: MetodoInstalacion, cargados: 2 | 3, disp: DisposicionCable = 'unipolares'): number[] {
   if (esITC07(metodo)) {
-    const t = (metodo === 'enterrado' ? IZ_ITC_BT_07_ENTERRADO : IZ_ITC_BT_07_GALERIA).datos[material];
+    const t = (metodo === 'enterrado' ? IZ_ITC_BT_07_ENTERRADO : IZ_ITC_BT_07_GALERIA).datos[mat];
     return t.filas.map((f) => f[0]).filter((s) => izITC07(t, s, disp, ais) !== undefined);
   }
-  const t = tablaIzAire(material, ais, cargados);
+  const t = tablaIzAire(mat, ais, cargados);
   return t ? t.datos.filas.map((f) => f[0]) : [];
 }
 

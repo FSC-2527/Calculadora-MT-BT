@@ -5,6 +5,8 @@ import { PanelResultado } from '../../components/PanelResultado';
 import { ErrorGeneral } from '../../components/ErrorGeneral';
 import { Pagina } from '../comun/Pagina';
 import { num, numU, useCalculo, useFormulario } from '../comun/useCalculo';
+import { useEncadenado } from '../../store/encadenado';
+import { Encadenado, txt } from '../comun/Encadenado';
 import { OPC_MATERIAL } from '../comun/opciones';
 import { useEstado } from '../comun/registro';
 
@@ -13,7 +15,8 @@ export default function PaginaSolicitacion() {
   const [aislamiento, setAislamiento] = useEstado<'XLPE' | 'EPR' | 'HEPR'>('aislamiento', 'HEPR');
   const [conPantalla, setConPantalla] = useEstado('conPantalla', true);
   const [matPantalla, setMatPantalla] = useEstado<Material>('matPantalla', 'Cu');
-  const { v, set } = useFormulario({ S: '240', t: '0,5', Icc: '', uIcc: 'kA', ti: '', Sp: '16', Ip: '', uIp: 'kA', pti: '70', ptf: '180' });
+  const { cortocircuitoMT: ccMT, limpiar } = useEncadenado();
+  const { v, set } = useFormulario({ S: '240', t: '0,5', Icc: txt(ccMT ? ccMT.Ik3 / 1000 : undefined, 3), uIcc: 'kA', ti: '', Sp: '16', Ip: '', uIp: 'kA', pti: '70', ptf: '180' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaSolicitacion, calcularSolicitacion);
 
   const ejecutar = () => calcular({
@@ -25,6 +28,7 @@ export default function PaginaSolicitacion() {
   return (
     <Pagina titulo="Solicitación térmica en cortocircuito" normativa="ITC-LAT 06 ap. 6.2 (tablas 25 y 26) y 6.3 (pantallas) · UNE 21192">
       <Seccion titulo="Conductor">
+        {ccMT && <Encadenado titulo="Desde Cortocircuito MT" origen={ccMT.origen} onQuitar={() => limpiar('cortocircuitoMT')} />}
         <Selector etiqueta="Material" valor={material} onChange={setMaterial} opciones={OPC_MATERIAL} />
         <Selector etiqueta="Aislamiento" valor={aislamiento} onChange={setAislamiento}
           opciones={[{ valor: 'HEPR', texto: 'HEPR ≤ 18/30 kV (105 → 250 °C)' }, { valor: 'XLPE', texto: 'XLPE (90 → 250 °C)' }, { valor: 'EPR', texto: 'EPR (90 → 250 °C)' }]} />

@@ -4,13 +4,14 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
  * Captura errores de renderizado y de carga diferida de módulos (p. ej. tras
  * desplegar una versión nueva con la página antigua abierta).
  */
-export class ErrorRuta extends Component<{ children: ReactNode; clave: string }, { error: Error | null }> {
-  override state = { error: null as Error | null };
+export class ErrorRuta extends Component<{ children: ReactNode; clave: string }, { error: Error | null; clave: string }> {
+  override state = { error: null as Error | null, clave: this.props.clave };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  override componentDidCatch(error: Error, info: ErrorInfo) { console.error(error, info.componentStack); }
-  override componentDidUpdate(prev: { clave: string }) {
-    if (prev.clave !== this.props.clave && this.state.error) this.setState({ error: null });
+  /** Al cambiar de ruta se olvida el error anterior. */
+  static getDerivedStateFromProps(props: { clave: string }, state: { error: Error | null; clave: string }) {
+    return props.clave !== state.clave ? { error: null, clave: props.clave } : null;
   }
+  override componentDidCatch(error: Error, info: ErrorInfo) { console.error(error, info.componentStack); }
   override render() {
     const { error } = this.state;
     if (!error) return this.props.children;

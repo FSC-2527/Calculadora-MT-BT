@@ -26,8 +26,8 @@ export default function PaginaHistorial() {
           {modulos.map((m) => <button key={m} type="button" className={`${claseBotonPeq} ${filtro === m ? 'bg-blue-100 dark:bg-blue-950' : ''}`} onClick={() => setFiltro(m)}>{m}</button>)}
         </div>
       )}
-      {visibles === undefined ? <p className="text-slate-500">Cargando…</p> : visibles.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500 dark:border-slate-700">El historial está vacío.</p>
+      {visibles === undefined ? <p className="text-slate-500 dark:text-slate-400">Cargando…</p> : visibles.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500 dark:text-slate-400 dark:border-slate-700">El historial está vacío.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {visibles.map((c) => (

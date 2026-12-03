@@ -1,6 +1,6 @@
-import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
+import type { Column, Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { formatear } from '../core/comun/formato';
-import { AVISO_LEGAL, type Informe, aplanarEntrada, lineaPaso, nombreArchivo, SIMBOLO_OPERADOR } from './informe';
+import { AVISO_LEGAL, type FirmaInforme, type Informe, lineasFirma, aplanarEntrada, lineaPaso, nombreArchivo, SIMBOLO_OPERADOR } from './informe';
 import { latexATexto } from './texto';
 
 const AZUL = '#1e3a8a';
@@ -57,7 +57,7 @@ function bloquesInforme(inf: Informe, n?: number): Content[] {
       margin: [0, 0, 0, 5], unbreakable: true,
     });
   });
-  contenido.push(h(`${num(6)} Normativa y tablas utilizadas`), { ul: r.normativa, fontSize: 8 });
+  contenido.push(h(`${num(6)} Normativa y tablas utilizadas`), { ul: [...r.normativa], fontSize: 8 });
   return contenido;
 }
 
@@ -75,7 +75,7 @@ export function documentoPdf(inf: Informe): TDocumentDefinitions {
     },
     ...bloquesInforme(inf),
   ];
-  return envolver(contenido, `${inf.titulo} — Memoria de cálculo`, inf.autor);
+  return envolver(contenido, `${inf.titulo} — Memoria de cálculo`, { ...inf.firma, ...(inf.autor ? { autor: inf.autor } : {}) }, inf.fecha);
 }
 
 /** Datos de cabecera de la memoria de un proyecto. */
@@ -86,6 +86,7 @@ export interface DatosProyectoInforme {
   autor?: string;
   descripcion?: string;
   fecha: Date;
+  firma?: FirmaInforme;
 }
 
 /** Memoria conjunta de un proyecto: portada, índice-resumen y un capítulo por cálculo. */
@@ -116,14 +117,39 @@ export function documentoProyectoPdf(p: DatosProyectoInforme, informes: (Informe
       ...bloquesInforme(inf, i + 1),
     );
   });
-  return envolver(contenido, `${p.nombre} — Memoria de cálculos`, p.autor);
+  return envolver(contenido, `${p.nombre} — Memoria de cálculos`, { ...p.firma, ...(p.autor ? { autor: p.autor } : {}) }, p.fecha);
 }
 
-function envolver(contenido: Content[], titulo: string, autor?: string): TDocumentDefinitions {
+/** Bloque final de firma. */
+function bloqueFirma(f: FirmaInforme, fecha: Date): Content[] {
+  const lineas = lineasFirma(f);
+  if (!lineas.length) return [];
+  return [{
+    unbreakable: true, margin: [0, 30, 0, 0], alignment: 'right',
+    stack: [
+      { text: `En ________________, a ${fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`, margin: [0, 0, 0, 40] },
+      ...lineas.map((l, i) => ({ text: l, bold: i === 0 })),
+    ],
+  }];
+}
+
+function envolver(contenido: Content[], titulo: string, firma: FirmaInforme = {}, fecha = new Date()): TDocumentDefinitions {
+  const autor = firma.autor;
+  const conCabecera = !!(firma.logo || firma.empresa);
+  contenido = [...contenido, ...bloqueFirma(firma, fecha)];
   return {
     info: { title: titulo, ...(autor ? { author: autor } : {}), creator: 'Calculadora eléctrica' },
     pageSize: 'A4',
-    pageMargins: [40, 40, 40, 50],
+    pageMargins: [40, conCabecera ? 62 : 40, 40, 50],
+    ...(conCabecera ? {
+      header: (): Content => ({
+        margin: [40, 16, 40, 0],
+        columns: [
+          (firma.logo ? { image: firma.logo, fit: [110, 32], width: 'auto' } : { text: '', width: 'auto' }) as Column,
+          { text: firma.empresa ?? '', alignment: 'right', fontSize: 8, color: '#475569', margin: [0, 10, 0, 0] } as Column,
+        ],
+      }),
+    } : {}),
     content: contenido,
     footer: (pag, total) => ({
       margin: [40, 10, 40, 0], fontSize: 7, color: '#64748b',
@@ -145,12 +171,13 @@ function envolver(contenido: Content[], titulo: string, autor?: string): TDocume
 export async function descargarPdf(inf: Informe): Promise<void> {
   const [{ default: pdfMake }, { default: vfs }] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')]);
   pdfMake.addVirtualFileSystem(vfs);
-  await pdfMake.createPdf(documentoPdf(inf)).download(nombreArchivo(inf, 'pdf'));
+  // pdfmake modifica en su sitio los objetos que recibe: se le pasa una copia para no alterar el resultado mostrado.
+  await pdfMake.createPdf(documentoPdf(structuredClone(inf))).download(nombreArchivo(inf, 'pdf'));
 }
 
 /** Genera y descarga la memoria completa de un proyecto. */
 export async function descargarPdfProyecto(p: DatosProyectoInforme, informes: (Informe & { nombre: string })[]): Promise<void> {
   const [{ default: pdfMake }, { default: vfs }] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')]);
   pdfMake.addVirtualFileSystem(vfs);
-  await pdfMake.createPdf(documentoProyectoPdf(p, informes)).download(nombreArchivo({ titulo: p.nombre, fecha: p.fecha }, 'pdf'));
+  await pdfMake.createPdf(documentoProyectoPdf(structuredClone(p), structuredClone(informes))).download(nombreArchivo({ titulo: p.nombre, fecha: p.fecha }, 'pdf'));
 }

@@ -66,7 +66,7 @@ export function calcularConductorProteccion(entrada: EntradaConductorProteccion)
   // 1. Regla de la tabla 2
   const tramo = SECCION_PE.datos.tramos.find((x) => S <= x.hasta)!;
   const spTabla = tramo.regla === 'S' ? S : tramo.regla === '16' ? 16 : S / 2;
-  const formula = tramo.regla === 'S' ? 'S \;(S \\le 16)' : tramo.regla === '16' ? '16 \;(16 < S \\le 35)' : 'S/2 \;(S > 35)';
+  const formula = tramo.regla === 'S' ? 'S \\;(S \\le 16)' : tramo.regla === '16' ? '16 \\;(16 < S \\le 35)' : 'S/2 \\;(S > 35)';
   let sp = t.paso({ id: 'SpTabla', titulo: 'Sección mínima del PE (mismo material)', simbolo: 'S_p', formula,
     sustitucion: tramo.regla === 'S/2' ? `${tex(S)}/2` : tex(spTabla), valor: spTabla, unidad: 'mm²', referencia: refPE });
 
@@ -147,8 +147,8 @@ export function calcularConductorProteccion(entrada: EntradaConductorProteccion)
   // 6. Equipotencial principal
   t.usarTabla(EQUIPOTENCIAL);
   const eq = normalizada(Math.max(seccionPE * EQUIPOTENCIAL.datos.fraccionPE, EQUIPOTENCIAL.datos.minimo));
-  t.paso({ id: 'Seq', titulo: 'Conductor principal de equipotencialidad', simbolo: 'S_{eq}', formula: '\\max(S_{PE}/2;\;6)',
-    sustitucion: `\\max(${tex(seccionPE)}/2;\;6)`, valor: eq, unidad: 'mm²', referencia: referenciaDe(EQUIPOTENCIAL),
+  t.paso({ id: 'Seq', titulo: 'Conductor principal de equipotencialidad', simbolo: 'S_{eq}', formula: '\\max(S_{PE}/2;\\;6)',
+    sustitucion: `\\max(${tex(seccionPE)}/2;\\;6)`, valor: eq, unidad: 'mm²', referencia: referenciaDe(EQUIPOTENCIAL),
     nota: 'S_PE tomada como la mayor de la instalación si este circuito es el de mayor sección.' });
 
   return t.resultado({ seccionPE, ...(seccionPEAdiabatica !== undefined ? { seccionPEAdiabatica } : {}), seccionNeutro, seccionEquipotencial: eq,

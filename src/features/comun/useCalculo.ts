@@ -62,7 +62,7 @@ export function num(texto: string | undefined): number | undefined {
 /** Estado de formulario con valores de texto. */
 export function useFormulario<T extends Record<string, string>>(inicial: T, clave = 'formulario') {
   const [valores, setValores] = useEstadoObjeto<T>(clave, inicial);
-  const set = useCallback(<K extends keyof T>(k: K) => (v: T[K]) => setValores((s) => ({ ...s, [k]: v })), []);
+  const set = useCallback(<K extends keyof T>(k: K) => (v: T[K]) => setValores((s) => ({ ...s, [k]: v })), [setValores]);
   return { v: valores, set, setValores };
 }
 

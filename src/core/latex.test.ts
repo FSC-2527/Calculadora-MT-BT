@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import katex from 'katex';
+import { renderToString } from 'katex';
 import type { Resultado } from './comun/tipos';
 import { texMiles, unidadTex } from './comun/formato';
 import { calcularMagnitudes } from './bt/magnitudes/magnitudes';
@@ -24,10 +24,12 @@ import { calcularPorUnidad } from './mt/por-unidad/por-unidad';
 function comprobarLatex(r: Resultado<unknown>) {
   for (const p of r.pasos) {
     const t = [p.simbolo, p.formula, p.sustitucion].filter(Boolean).join(' = ') + ` = \\mathbf{${texMiles(p.valor)}}\\ ${unidadTex(p.unidad)}`;
-    expect(() => katex.renderToString(t, { throwOnError: true, strict: 'ignore' }), `${p.id}: ${t}`).not.toThrow();
+    expect(() => renderToString(t, { throwOnError: true, strict: 'ignore' }), `${p.id}: ${t}`).not.toThrow();
+    // «\;» mal escapado en el código fuente llega como « ;» y se pierde el espacio LaTeX
+    expect(t, `${p.id}: espacio LaTeX mal escapado`).not.toMatch(/ ;\(/);
   }
   for (const c of r.comprobaciones) {
-    expect(() => katex.renderToString(c.expresion, { throwOnError: true, strict: 'ignore' }), c.id).not.toThrow();
+    expect(() => renderToString(c.expresion, { throwOnError: true, strict: 'ignore' }), c.id).not.toThrow();
   }
 }
 

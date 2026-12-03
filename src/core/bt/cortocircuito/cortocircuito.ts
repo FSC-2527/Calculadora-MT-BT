@@ -98,7 +98,7 @@ interface Z { R: number; X: number }
 const suma = (a: Z, b: Z): Z => ({ R: a.R + b.R, X: a.X + b.X });
 const esc = (a: Z, k: number): Z => ({ R: a.R * k, X: a.X * k });
 const mod = (a: Z) => Math.hypot(a.R, a.X);
-const zTex = (z: Z) => `${tex(z.R * 1000)} + j${tex(z.X * 1000)}`;
+const zTex = (a: Z) => `${tex(a.R * 1000)} + j${tex(a.X * 1000)}`;
 
 export function calcularCortocircuitoBT(entrada: EntradaCortocircuitoBT): Resultado<SalidaCortocircuitoBT> {
   const d = exigir(esquemaCortocircuitoBT, entrada);

@@ -1,5 +1,5 @@
 import { AISLAMIENTOS_MT, calcularIntensidadMT, esquemaIntensidadMT, ETIQUETAS_INSTALACION_MT, INSTALACIONES_MT } from '../../core/mt/intensidad-admisible/intensidad-admisible-mt';
-import { IZ_ITC_LAT_06, RESISTIVIDAD_TERMICA_TERRENO } from '../../data/normativa/mt/itc-lat-06';
+import { FACTOR_AGRUPAMIENTO_AIRE_MT, IZ_ITC_LAT_06, RESISTIVIDAD_TERMICA_TERRENO, type DisposicionAireMT } from '../../data/normativa/mt/itc-lat-06';
 import type { Material } from '../../core/comun/tipos';
 import { formatear } from '../../core/comun/formato';
 import { Boton, CampoNumero, Seccion, Selector } from '../../components/Campos';
@@ -11,6 +11,10 @@ import { OPC_MATERIAL } from '../comun/opciones';
 import { useEstado } from '../comun/registro';
 
 const SECCIONES = Object.keys(IZ_ITC_LAT_06.datos.enterrado).map((s) => ({ valor: s, texto: `${s} mm²` }));
+const OPC_DISP_AIRE = [
+  { valor: 'ninguna', texto: 'Una sola terna / sin agrupamiento' },
+  ...Object.entries(FACTOR_AGRUPAMIENTO_AIRE_MT.datos).map(([k, t]) => ({ valor: k, texto: `Tabla ${t.tabla}: ${t.descripcion}` })),
+] as { valor: DisposicionAireMT | 'ninguna'; texto: string }[];
 const AISL = { XLPE: 'XLPE — 90 °C', EPR: 'EPR — 90 °C', HEPR: 'HEPR — 105 °C (≤ 18/30 kV)' } as const;
 
 export default function PaginaIntensidadMT() {
@@ -18,7 +22,8 @@ export default function PaginaIntensidadMT() {
   const [aislamiento, setAislamiento] = useEstado<(typeof AISLAMIENTOS_MT)[number]>('aislamiento', 'HEPR');
   const [instalacion, setInstalacion] = useEstado<(typeof INSTALACIONES_MT)[number]>('instalacion', 'enterrado');
   const [seccion, setSeccion] = useEstado('seccion', '240');
-  const { v, set, setValores } = useFormulario({ temp: '25', rho: '1,5', h: '1', ternas: '1', sep: '0', fad: '1', Ib: '' });
+  const [dispAire, setDispAire] = useEstado<DisposicionAireMT | 'ninguna'>('dispAire', 'ninguna');
+  const { v, set, setValores } = useFormulario({ temp: '25', rho: '1,5', h: '1', ternas: '1', sep: '0', fad: '1', Ib: '', bandejas: '1' });
   const { resultado, errores, errorGeneral, calcular } = useCalculo(esquemaIntensidadMT, calcularIntensidadMT);
   const aire = instalacion === 'aire';
 
@@ -29,6 +34,7 @@ export default function PaginaIntensidadMT() {
   const ejecutar = () => calcular({
     material, aislamiento, instalacion, seccion: Number(seccion), temperatura: num(v.temp), resistividadTermica: num(v.rho), profundidad: num(v.h),
     ternas: num(v.ternas), separacion: num(v.sep), factorAdicional: num(v.fad), Ib: num(v.Ib),
+    ...(aire && dispAire !== 'ninguna' ? { disposicionAire: dispAire, bandejas: num(v.bandejas) } : {}),
   });
 
   const r = resultado?.valores;
@@ -53,8 +59,14 @@ export default function PaginaIntensidadMT() {
           <CampoNumero etiqueta="Nº de ternos en la zanja" valor={v.ternas} onChange={set('ternas')} error={errores.ternas} />
           <CampoNumero etiqueta="Separación entre ternos" valor={v.sep} onChange={set('sep')} unidad="m" error={errores.separacion} ayuda="0 = en contacto" />
         </>}
-        {aire && <CampoNumero etiqueta="Nº de ternos agrupados" valor={v.ternas} onChange={set('ternas')} error={errores.ternas} />}
-        <CampoNumero etiqueta="Factor de corrección adicional" valor={v.fad} onChange={set('fad')} error={errores.factorAdicional} ayuda={aire ? 'Agrupamiento (tablas 15-24) o sol (0,9)' : '1 si no aplica'} />
+        {aire && <>
+          <div className="sm:col-span-2"><Selector etiqueta="Disposición al aire (ITC-LAT 06)" valor={dispAire} onChange={setDispAire} opciones={OPC_DISP_AIRE} /></div>
+          {dispAire !== 'ninguna' && <>
+            <CampoNumero etiqueta="Nº de cables o ternos agrupados" valor={v.ternas} onChange={set('ternas')} error={errores.ternas} />
+            {FACTOR_AGRUPAMIENTO_AIRE_MT.datos[dispAire].bandejas && <CampoNumero etiqueta="Nº de bandejas" valor={v.bandejas} onChange={set('bandejas')} error={errores.bandejas} />}
+          </>}
+        </>}
+        <CampoNumero etiqueta="Factor de corrección adicional" valor={v.fad} onChange={set('fad')} error={errores.factorAdicional} ayuda={aire ? 'Expuesto al sol: 0,9 (ITC-LAT 06 6.1.3.2.4)' : '1 si no aplica'} />
         <div className="sm:col-span-2"><Boton onClick={ejecutar}>Calcular intensidad admisible</Boton></div>
       </Seccion>
       <ErrorGeneral mensaje={errorGeneral} />

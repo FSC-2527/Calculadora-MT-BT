@@ -5,7 +5,7 @@ import type { CalculoGuardado, Proyecto } from '../../store/proyectos/tipos';
 import {
   actualizarCalculo, actualizarProyecto, duplicarCalculo, eliminarCalculo, eliminarProyecto, exportarProyecto, listarCalculos, obtenerProyecto,
 } from '../../store/proyectos/repositorio';
-import { usePreferencias } from '../../store/preferencias';
+import { limpiarFirma, usePreferencias } from '../../store/preferencias';
 import { nombreArchivo } from '../../export/informe';
 import { aInforme, claseBotonPeq, descargarJson, TarjetaCalculo } from './comun';
 import { MODULOS } from '../../app/modulos';
@@ -19,7 +19,7 @@ export default function PaginaProyecto() {
   const [form, setForm] = useState({ nombre: '', cliente: '', ubicacion: '', autor: '', descripcion: '' });
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { proyectoActivo, setProyectoActivo } = usePreferencias();
+  const { proyectoActivo, setProyectoActivo, firma, autor } = usePreferencias();
 
   const cargar = useCallback(async () => {
     const p = await obtenerProyecto(id);
@@ -36,13 +36,14 @@ export default function PaginaProyecto() {
     try { await f(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setOcupado(null); }
   };
 
-  if (proyecto === undefined) return <p className="text-slate-500">Cargando…</p>;
+  if (proyecto === undefined) return <p className="text-slate-500 dark:text-slate-400">Cargando…</p>;
   if (proyecto === null) return <div className="flex flex-col gap-2"><p>El proyecto no existe o se ha eliminado.</p><Link className="text-blue-700 underline" to="/proyectos">Volver a proyectos</Link></div>;
 
-  const datosInforme = { nombre: proyecto.nombre, fecha: new Date(),
+  const datosInforme = () => ({ nombre: proyecto.nombre, fecha: new Date(), firma: limpiarFirma(firma),
+    ...(proyecto.autor || autor ? { autor: proyecto.autor || autor } : {}),
     ...(proyecto.cliente ? { cliente: proyecto.cliente } : {}), ...(proyecto.ubicacion ? { ubicacion: proyecto.ubicacion } : {}),
-    ...(proyecto.autor ? { autor: proyecto.autor } : {}), ...(proyecto.descripcion ? { descripcion: proyecto.descripcion } : {}) };
-  const informes = () => calculos.map((c) => aInforme(c, proyecto));
+    ...(proyecto.descripcion ? { descripcion: proyecto.descripcion } : {}) });
+  const informes = () => calculos.map((c) => ({ ...aInforme(c, proyecto), firma: limpiarFirma(firma) }));
   const incumplen = calculos.filter((c) => c.cumple === false).length;
   const set = (k: keyof typeof form) => (v: string) => setForm((s) => ({ ...s, [k]: v }));
 
@@ -66,10 +67,10 @@ export default function PaginaProyecto() {
       {error && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <Boton onClick={() => void tarea('pdf', async () => (await import('../../export/pdf')).descargarPdfProyecto(datosInforme, informes()))}>
+        <Boton onClick={() => void tarea('pdf', async () => (await import('../../export/pdf')).descargarPdfProyecto(datosInforme(), informes()))}>
           {ocupado === 'pdf' ? 'Generando…' : 'Memoria PDF completa'}
         </Boton>
-        <Boton variante="secundario" onClick={() => void tarea('xlsx', async () => (await import('../../export/excel')).descargarExcelProyecto(datosInforme, informes()))}>
+        <Boton variante="secundario" onClick={() => void tarea('xlsx', async () => (await import('../../export/excel')).descargarExcelProyecto(datosInforme(), informes()))}>
           {ocupado === 'xlsx' ? 'Generando…' : 'Excel completo'}
         </Boton>
         <Boton variante="secundario" onClick={() => void tarea('json', async () => descargarJson(await exportarProyecto(id), nombreArchivo({ titulo: proyecto.nombre, fecha: new Date() }, 'json')))}>
@@ -102,7 +103,7 @@ export default function PaginaProyecto() {
       )}
 
       {calculos.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-700">
+        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:text-slate-400 dark:border-slate-700">
           <p className="mb-2">Este proyecto aún no tiene cálculos. Abra un módulo, calcule y pulse <strong>«Guardar en proyecto»</strong>.</p>
           <div className="flex flex-wrap gap-2">
             {MODULOS.filter((m) => m.componente).slice(0, 6).map((m) => <Link key={m.ruta} to={m.ruta} onClick={() => setProyectoActivo(id)} className={claseBotonPeq}>{m.titulo}</Link>)}
@@ -117,7 +118,7 @@ export default function PaginaProyecto() {
                 if (n?.trim()) void tarea('renombrar', async () => { await actualizarCalculo(c.id, { nombre: n.trim() }); await cargar(); });
               }}>Renombrar</button>
               <button type="button" className={claseBotonPeq} onClick={() => void tarea('duplicar', async () => { await duplicarCalculo(c.id); await cargar(); })}>Duplicar</button>
-              <button type="button" className={claseBotonPeq} onClick={() => void tarea('pdf1', async () => (await import('../../export/pdf')).descargarPdf(aInforme(c, proyecto)))}>PDF</button>
+              <button type="button" className={claseBotonPeq} onClick={() => void tarea('pdf1', async () => (await import('../../export/pdf')).descargarPdf({ ...aInforme(c, { ...proyecto, ...(proyecto.autor || autor ? { autor: proyecto.autor || autor } : {}) }), firma: limpiarFirma(firma) }))}>PDF</button>
               <button type="button" className={`${claseBotonPeq} text-red-700 dark:text-red-400`} onClick={() => {
                 if (confirm(`¿Eliminar «${c.nombre}»?`)) void tarea('borrar', async () => { await eliminarCalculo(c.id); await cargar(); });
               }}>Eliminar</button>

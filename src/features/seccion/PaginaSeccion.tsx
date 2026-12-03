@@ -134,7 +134,7 @@ export default function PaginaSeccion() {
               <summary className="cursor-pointer font-medium text-slate-700 dark:text-slate-300">Evaluación de todas las secciones</summary>
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-right tabular-nums">
-                  <thead className="text-xs text-slate-500"><tr><th className="text-left">S (mm²)</th><th>Iz (A)</th><th>Térmico</th><th>ΔU (%)</th><th>Caída</th></tr></thead>
+                  <thead className="text-xs text-slate-500 dark:text-slate-400"><tr><th className="text-left">S (mm²)</th><th>Iz (A)</th><th>Térmico</th><th>ΔU (%)</th><th>Caída</th></tr></thead>
                   <tbody>
                     {r.evaluacion.map((f) => (
                       <tr key={f.seccion} className={`border-t border-slate-100 dark:border-slate-800 ${f.seccion === r.seccion ? 'bg-blue-50 font-semibold dark:bg-blue-950/40' : ''}`}>
