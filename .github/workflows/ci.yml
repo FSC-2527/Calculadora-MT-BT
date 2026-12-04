@@ -46,3 +46,13 @@ jobs:
           name: aplicacion-dist
           path: dist/
           retention-days: 30
+      - name: Versión de un solo archivo HTML
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: npm run build:html
+      - name: Guardar la versión HTML (descargable, privada)
+        uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: Calculadora-MT-BT-html
+          path: dist-html/Calculadora-MT-BT.html
+          retention-days: 90

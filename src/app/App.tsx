@@ -6,6 +6,7 @@ import { Inicio } from './Inicio';
 import { ContenedorCalculo } from '../features/comun/ContenedorCalculo';
 import { ErrorRuta } from '../components/ErrorRuta';
 import { AvisosPWA, BotonInstalar, IndicadorConexion } from '../components/AvisosPWA';
+import iconoApp from '../assets/icon.svg';
 
 const PaginaProyectos = lazy(() => import('../features/proyectos/PaginaProyectos'));
 const PaginaProyecto = lazy(() => import('../features/proyectos/PaginaProyecto'));
@@ -103,7 +104,7 @@ function Estructura() {
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <Link to="/" className="flex items-center gap-2 font-semibold">
-          <img src="icon.svg" alt="" className="size-7" />
+          <img src={iconoApp} alt="" className="size-7" />
           <span className="hidden sm:inline">Calculadora Eléctrica</span>
           <span className="sm:hidden">CalcEléctrica</span>
         </Link>

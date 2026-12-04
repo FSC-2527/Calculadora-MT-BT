@@ -47,6 +47,10 @@ automáticamente**: el flujo `.github/workflows/ci.yml` solo verifica tipos, lin
 pruebas de navegador y accesibilidad, y guarda la build (`dist/`) como artefacto privado del
 repositorio («aplicacion-dist», 30 días).
 
+- **Versión de un solo archivo HTML (la más sencilla):** `npm run build:html` genera
+  `dist-html/Calculadora-MT-BT.html` (≈ 5 MB) con todo dentro. Se abre con doble clic en Chrome o
+  Edge, sin instalar nada ni conexión. Los proyectos se guardan en el navegador de ese PC.
+  También se genera en cada cambio como artefacto privado «Calculadora-MT-BT-html» del CI.
 - **En el ordenador:** `npm install` y después `npm run build && npm run preview`; abrir
   `http://localhost:4173`. Funciona sin conexión.
 - **En el móvil, solo para el titular:** publicar `dist/` en un hosting con control de acceso,
