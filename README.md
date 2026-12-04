@@ -40,19 +40,19 @@ npm run preview      # sirve dist/ en http://localhost:4173
 npm run normativa:pendientes   # lista de valores normativos a VERIFICAR
 ```
 
-## Despliegue
+## Uso personal (sin publicación)
 
-La aplicación es estática (no tiene servidor ni envía datos a ninguna parte): basta con
-publicar la carpeta `dist/` en cualquier hosting estático.
+La aplicación es estática (no tiene servidor ni envía datos a ninguna parte) y **no se publica
+automáticamente**: el flujo `.github/workflows/ci.yml` solo verifica tipos, lint, tests, build,
+pruebas de navegador y accesibilidad, y guarda la build (`dist/`) como artefacto privado del
+repositorio («aplicacion-dist», 30 días).
 
-- **Cloudflare Pages / Netlify / Vercel**: comando de build `npm run build`, carpeta de salida `dist`.
-- **GitHub Pages** (recomendado): el flujo `.github/workflows/ci.yml` ejecuta tipos, lint, tests,
-  build, pruebas de navegador y accesibilidad en cada cambio, y publica `dist/` al hacer push a
-  `main`. Basta con activar *Settings → Pages → Source: GitHub Actions* en el repositorio. Las rutas
-  usan `#/` (HashRouter), por lo que no hace falta configurar redirecciones.
-
-La build usa base relativa (`base: './'`), así que funciona también en una subruta
-(`https://usuario.github.io/calculadora-electrica/`).
+- **En el ordenador:** `npm install` y después `npm run build && npm run preview`; abrir
+  `http://localhost:4173`. Funciona sin conexión.
+- **En el móvil, solo para el titular:** publicar `dist/` en un hosting con control de acceso,
+  por ejemplo Cloudflare Pages (build `npm run build`, salida `dist`) protegido con
+  Cloudflare Access (inicio de sesión limitado a tu correo). Las rutas usan `#/` (HashRouter) y
+  la build usa base relativa (`base: './'`), así que no hace falta configurar redirecciones.
 
 Para instalarla en el móvil: abrir la URL en Chrome (botón «Instalar» de la cabecera) o en
 Safari → Compartir → «Añadir a pantalla de inicio». Tras la primera visita todo funciona sin
